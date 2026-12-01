@@ -42,6 +42,13 @@ public final class Version {
         return descarga.contains(FIRMA_TAMIX) || !Collections.disjoint(descarga, propia);
     }
 
+    /** La APK de una versión publicada, con su nombre; null si la versión no tiene forma de versión. */
+    public static String enlaceApk(String v) {
+        return valida(v)
+                ? "https://github.com/alerl25/tamix-iptv-releases/releases/download/v" + v + "/Tamix-IPTV-" + v + "-Android.apk"
+                : null;
+    }
+
     /** La versión que nombra la redirección, o null si no es exactamente lo esperado. */
     public static String deEnlace(String destino) {
         if (destino == null) return null;

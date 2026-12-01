@@ -73,6 +73,8 @@ public final class Pruebas {
     static void version() {
         String base = "https://github.com/alerl25/tamix-iptv-releases/releases/tag/";
         es("lee la versión de la redirección", "0.38.0", Version.deEnlace(base + "v0.38.0"));
+        es("la APK lleva su versión en el nombre", "https://github.com/alerl25/tamix-iptv-releases/releases/download/v0.39.3/Tamix-IPTV-0.39.3-Android.apk", Version.enlaceApk("0.39.3"));
+        es("sin versión no hay APK", null, Version.enlaceApk(null));
         es("otro repositorio no vale", null, Version.deEnlace("https://github.com/otro/tamix-iptv-releases/releases/tag/v9.9.9"));
         es("con cola no vale", null, Version.deEnlace(base + "v0.38.0/../x"));
         es("sin destino", null, Version.deEnlace(null));

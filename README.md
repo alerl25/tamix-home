@@ -61,7 +61,7 @@ Tamix Home **no lleva dentro** la APK de Tamix IPTV (son unos 20 MB y se quedar�
 - **Si Tamix IPTV no está instalada**: arriba aparece «Instalar Tamix IPTV» y un aviso. Pulsar cualquiera de las cuatro tarjetas de Tamix también ofrece instalarla.
 - **Si está instalada pero hay una versión nueva**: aparece «Actualizar Tamix IPTV». «No avisarme de esta versión» lo calla hasta la siguiente.
 
-Al pulsar «Descargar e instalar» baja `Tamix-IPTV-Android.apk` de la última versión, comprueba que es Tamix IPTV (`com.tamix.iptv`) y que lleva **la firma correcta**, y abre el instalador del sistema, que pide confirmar. Firma correcta: la de la Tamix instalada, si la hay; si no, la del certificado oficial de Tamix (huella SHA-256 `f786c18b…d5e2`, fijada en `logica/Version.java`) o la de quien firmó Tamix Home. Actualizando no se pierden listas ni ajustes. Consulta GitHub como mucho cada 6 horas.
+Al pulsar «Descargar e instalar» baja el `Tamix-IPTV-<versión>-Android.apk` de la última versión, comprueba que es Tamix IPTV (`com.tamix.iptv`) y que lleva **la firma correcta**, y abre el instalador del sistema, que pide confirmar. Firma correcta: la de la Tamix instalada, si la hay; si no, la del certificado oficial de Tamix (huella SHA-256 `f786c18b…d5e2`, fijada en `logica/Version.java`) o la de quien firmó Tamix Home. Actualizando no se pierden listas ni ajustes. Consulta GitHub como mucho cada 6 horas.
 
 No depende de un número de versión concreto: siempre coge la última publicada. **Tamix IPTV se actualizará en breve a una versión nueva**; cuando se publique, Tamix Home la ofrecerá sola.
 

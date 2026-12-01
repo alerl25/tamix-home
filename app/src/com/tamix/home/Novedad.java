@@ -32,7 +32,6 @@ import java.util.Set;
 final class Novedad {
     static final String ACCION = "com.tamix.home.INSTALADOR";
     private static final String ULTIMA = "https://github.com/alerl25/tamix-iptv-releases/releases/latest";
-    private static final String APK = ULTIMA + "/download/Tamix-IPTV-Android.apk";
     private static final long MAX_BYTES = 200L << 20;
 
     interface Avance {
@@ -77,7 +76,7 @@ final class Novedad {
         File dir = new File(c.getCacheDir(), "novedad"), f = new File(dir, "tamix.apk");
         dir.mkdirs();
         try {
-            if (!descargar(f, avance)) return "No se ha podido descargar. Comprueba la conexión";
+            if (!descargar(Version.enlaceApk(publicada()), f, avance)) return "No se ha podido descargar. Comprueba la conexión";
             String pega = comprobar(c, f);
             if (pega != null) return pega;
             entregar(c, f);
@@ -89,8 +88,8 @@ final class Novedad {
         }
     }
 
-    private static boolean descargar(File f, Avance avance) throws IOException {
-        String dir = APK;
+    private static boolean descargar(String dir, File f, Avance avance) throws IOException {
+        if (dir == null) return false;
         for (int salto = 0; salto < 5; salto++) {
             HttpURLConnection h = abrir(dir, "GET");
             try {
