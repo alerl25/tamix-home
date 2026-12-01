@@ -78,6 +78,14 @@ public final class Pruebas {
         es("otro repositorio no vale", null, Version.deEnlace("https://github.com/otro/tamix-iptv-releases/releases/tag/v9.9.9"));
         es("con cola no vale", null, Version.deEnlace(base + "v0.38.0/../x"));
         es("sin destino", null, Version.deEnlace(null));
+        String propia = "https://github.com/alerl25/tamix-home/releases/tag/";
+        es("lee la versión de Tamix Home", "0.5.0", Version.deEnlaceHome(propia + "v0.5.0"));
+        es("la de IPTV no vale para Home", null, Version.deEnlaceHome(base + "v0.39.3"));
+        es("la de Home no vale para IPTV", null, Version.deEnlace(propia + "v0.5.0"));
+        es("otro dueño no vale para Home", null, Version.deEnlaceHome("https://github.com/otro/tamix-home/releases/tag/v9.9.9"));
+        es("Home sin destino", null, Version.deEnlaceHome(null));
+        es("la APK de Home lleva su versión", "https://github.com/alerl25/tamix-home/releases/download/v0.5.0/Tamix-Home-0.5.0.apk", Version.enlaceApkHome("0.5.0"));
+        es("Home sin versión no hay APK", null, Version.enlaceApkHome(null));
         es("0.39.0 es posterior a 0.38.0", true, Version.mayor("0.39.0", "0.38.0"));
         es("la misma no es posterior", false, Version.mayor("0.38.0", "0.38.0"));
         es("una anterior no es posterior", false, Version.mayor("0.37.9", "0.38.0"));

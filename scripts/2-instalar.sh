@@ -9,14 +9,16 @@ if [ -z "${APK:-}" ]; then
 fi
 if [ -z "${APK:-}" ]; then
   REPO=https://github.com/alerl25/tamix-home/releases
+  # comun.sh apaga la conversión de rutas de Git Bash (la necesita adb); curl sí la necesita (/dev/null, /d/…).
+  bajar() { env -u MSYS_NO_PATHCONV -u MSYS2_ARG_CONV_EXCL curl "$@"; }
   # «latest» redirige a la etiqueta de la última versión: de ahí sale el número que lleva la APK en el nombre.
-  DESTINO=$(curl -fs --retry 2 -o /dev/null -w '%{redirect_url}' "$REPO/latest") || DESTINO=
+  DESTINO=$(bajar -fs --retry 2 -o /dev/null -w '%{redirect_url}' "$REPO/latest") || DESTINO=
   V=${DESTINO##*/tag/v}
   case "$V" in ''|*[!0-9.]*) V= ;; esac
   [ -n "$V" ] || { echo "No se ha podido saber cuál es la última versión. Descárgala de $REPO/latest y repite con APK=ruta"; exit 1; }
   APK="$RAIZ/salida/Tamix-Home-$V.apk"; mkdir -p "$RAIZ/salida"
   echo "Descargando Tamix Home $V…"
-  curl -fL --retry 2 -o "$APK" "$REPO/download/v$V/Tamix-Home-$V.apk"
+  bajar -fL --retry 2 -o "$APK" "$REPO/download/v$V/Tamix-Home-$V.apk"
 fi
 echo "Instalando $APK"
 "$ADB" -s "$DE" install -r "$(_win "$APK")" || {

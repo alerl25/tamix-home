@@ -51,7 +51,6 @@ final class Ajustes {
         l.add(new Panel.Opcion("Ajustes del Fire TV", null, () -> {
             if (!i.apps.ajustesFire()) i.aviso("No se han podido abrir los ajustes");
         }));
-        l.add(new Panel.Opcion("Ver el inicio de Amazon", null, i::verAmazon));
         l.add(new Panel.Opcion("Botón Inicio", () -> estadoBoton(i), () -> boton(i)));
         l.add(new Panel.Opcion("Dejar de usar Tamix Home", null, () -> dejar(i)));
         i.abrirCapa(new Panel(i, "Ajustes", null, l));

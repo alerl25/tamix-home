@@ -47,6 +47,12 @@ final class Prefs {
     String novedadSaltada() { return p.getString("novedadSaltada", ""); }
     void novedadSaltada(String v) { p.edit().putString("novedadSaltada", v).apply(); }
 
+    /** Lo mismo, para las versiones de la propia Tamix Home. */
+    String homeVista() { return p.getString("home", ""); }
+    void homeVista(String v) { p.edit().putString("home", v).apply(); }
+    String homeSaltada() { return p.getString("homeSaltada", ""); }
+    void homeSaltada(String v) { p.edit().putString("homeSaltada", v).apply(); }
+
     /** La primera vez se pregunta el nombre y la ciudad; después, nunca más sin pedirlo. */
     boolean presentado() { return p.getBoolean("presentado", false); }
     void presentado(boolean b) { p.edit().putBoolean("presentado", b).apply(); }

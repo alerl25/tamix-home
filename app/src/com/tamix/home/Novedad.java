@@ -25,13 +25,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Versión nueva de Tamix IPTV: mirar si la hay y, si el usuario lo pide, descargarla e instalarla
- * encima. Es lo único de Tamix Home que usa Internet, y solo habla con el repositorio público de
+ * Versión nueva de Tamix IPTV o de la propia Tamix Home: mirar si la hay y, si el usuario lo pide, descargarla e instalarla
+ * encima. Es lo único de Tamix Home que usa Internet, y solo habla con los dos repositorios públicos de
  * versiones en GitHub. Mirar es una petición sin cuerpo; no se envía ningún dato del aparato.
  */
 final class Novedad {
     static final String ACCION = "com.tamix.home.INSTALADOR";
     private static final String ULTIMA = "https://github.com/alerl25/tamix-iptv-releases/releases/latest";
+    private static final String ULTIMA_HOME = "https://github.com/alerl25/tamix-home/releases/latest";
     private static final long MAX_BYTES = 200L << 20;
 
     interface Avance {
@@ -42,20 +43,31 @@ final class Novedad {
 
     /** Versión instalada de Tamix IPTV, o null si no está. */
     static String instalada(Context c) {
+        return instalada(c, false);
+    }
+
+    private static String paquete(Context c, boolean home) {
+        return home ? c.getPackageName() : Apps.TAMIX;
+    }
+
+    /** Versión instalada de Tamix IPTV, o de Tamix Home. */
+    static String instalada(Context c, boolean home) {
         try {
-            return c.getPackageManager().getPackageInfo(Apps.TAMIX, 0).versionName;
+            return c.getPackageManager().getPackageInfo(paquete(c, home), 0).versionName;
         } catch (PackageManager.NameNotFoundException | RuntimeException noEsta) {
             return null;
         }
     }
 
     /** Versión publicada, o null si no hay red o la respuesta no es la esperada. */
-    static String publicada() {
+    static String publicada(boolean home) {
         HttpURLConnection h = null;
         try {
-            h = abrir(ULTIMA, "HEAD");
+            h = abrir(home ? ULTIMA_HOME : ULTIMA, "HEAD");
             int codigo = h.getResponseCode();
-            return codigo >= 300 && codigo < 400 ? Version.deEnlace(h.getHeaderField("Location")) : null;
+            if (codigo < 300 || codigo >= 400) return null;
+            String a = h.getHeaderField("Location");
+            return home ? Version.deEnlaceHome(a) : Version.deEnlace(a);
         } catch (IOException | RuntimeException sinRed) {
             return null;
         } finally {
@@ -68,18 +80,19 @@ final class Novedad {
     }
 
     /**
-     * Descarga la última APK, comprueba que es Tamix IPTV con la firma de siempre y se la entrega al
+     * Descarga la última APK, comprueba que es la app esperada con la firma de siempre y se la entrega al
      * instalador del sistema, que pide confirmación. Devuelve null si va bien, o el motivo en claro.
      * Fuera del hilo de pantalla.
      */
-    static String instalar(Context c, Avance avance) {
+    static String instalar(Context c, boolean home, Avance avance) {
         File dir = new File(c.getCacheDir(), "novedad"), f = new File(dir, "tamix.apk");
         dir.mkdirs();
         try {
-            if (!descargar(Version.enlaceApk(publicada()), f, avance)) return "No se ha podido descargar. Comprueba la conexión";
-            String pega = comprobar(c, f);
+            String v = publicada(home);
+            if (!descargar(home ? Version.enlaceApkHome(v) : Version.enlaceApk(v), f, avance)) return "No se ha podido descargar. Comprueba la conexión";
+            String pega = comprobar(c, f, home);
             if (pega != null) return pega;
-            entregar(c, f);
+            entregar(c, f, home);
             return null;
         } catch (IOException | RuntimeException e) {
             return "No se ha podido instalar la actualización";
@@ -122,14 +135,16 @@ final class Novedad {
         return false;
     }
 
-    /** Es Tamix IPTV y con la firma buena (logica/Version.firmaValida). */
-    private static String comprobar(Context c, File f) {
+    /** Es la app esperada y con la firma buena (logica/Version.firmaValida). */
+    private static String comprobar(Context c, File f, boolean home) {
         PackageManager pm = c.getPackageManager();
         PackageInfo nueva = pm.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNING_CERTIFICATES);
-        if (nueva == null || !Apps.TAMIX.equals(nueva.packageName)) return "La descarga no es Tamix IPTV";
+        if (nueva == null || !paquete(c, home).equals(nueva.packageName)) {
+            return "La descarga no es " + (home ? "Tamix Home" : "Tamix IPTV");
+        }
         Set<String> instalada = null, propia = new HashSet<>();
         try {
-            instalada = huellas(pm.getPackageInfo(Apps.TAMIX, PackageManager.GET_SIGNING_CERTIFICATES));
+            instalada = huellas(pm.getPackageInfo(paquete(c, home), PackageManager.GET_SIGNING_CERTIFICATES));
         } catch (PackageManager.NameNotFoundException sinTamix) {
             // instalación desde cero
         }
@@ -161,10 +176,10 @@ final class Novedad {
         return r;
     }
 
-    private static void entregar(Context c, File f) throws IOException {
+    private static void entregar(Context c, File f, boolean home) throws IOException {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        sp.setAppPackageName(Apps.TAMIX);
+        sp.setAppPackageName(paquete(c, home));
         sp.setSize(f.length());
         int id = pi.createSession(sp);
         try (PackageInstaller.Session s = pi.openSession(id)) {

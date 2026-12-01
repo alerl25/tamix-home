@@ -115,8 +115,19 @@ public final class Guardia extends AccessibilityService {
         f.addAction("com.amazon.tv.launcher.HOME_PRESSED");
         f.addAction("amazon.intent.action.HOME_PRESSED");
         registerReceiver(senales, f);
-        // Recién arrancado el aparato, Amazon puede haber salido antes de enlazar este servicio.
-        if (SystemClock.elapsedRealtime() < ARRANQUE_MS) mano.postDelayed(arranque, 1500);
+        // Recién arrancado el aparato, o recién actualizada Tamix Home (que cierra su pantalla), Amazon puede
+        // haber salido antes de enlazar este servicio.
+        if (SystemClock.elapsedRealtime() < ARRANQUE_MS || recienActualizada()) mano.postDelayed(arranque, 1500);
+    }
+
+    private boolean recienActualizada() {
+        try {
+            android.content.pm.PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return p.lastUpdateTime > p.firstInstallTime
+                    && Math.abs(System.currentTimeMillis() - p.lastUpdateTime) < 60_000L;
+        } catch (android.content.pm.PackageManager.NameNotFoundException imposible) {
+            return false;
+        }
     }
 
     private void trasArranque() {

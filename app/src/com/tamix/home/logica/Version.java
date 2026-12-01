@@ -10,6 +10,9 @@ public final class Version {
     /** Adonde redirige «releases/latest» del repositorio público de versiones, y nada más. */
     private static final Pattern ENLACE = Pattern.compile(
             "https://github\\.com/alerl25/tamix-iptv-releases/releases/tag/v(\\d{1,4}(\\.\\d{1,4}){1,3})");
+    /** Lo mismo para las versiones de la propia Tamix Home. */
+    private static final Pattern ENLACE_HOME = Pattern.compile(
+            "https://github\\.com/alerl25/tamix-home/releases/tag/v(\\d{1,4}(\\.\\d{1,4}){1,3})");
     private static final Pattern FORMA = Pattern.compile("\\d{1,4}(\\.\\d{1,4}){1,3}");
 
     /**
@@ -49,10 +52,25 @@ public final class Version {
                 : null;
     }
 
+    /** La APK de una versión publicada de Tamix Home; null si la versión no tiene forma de versión. */
+    public static String enlaceApkHome(String v) {
+        return valida(v)
+                ? "https://github.com/alerl25/tamix-home/releases/download/v" + v + "/Tamix-Home-" + v + ".apk"
+                : null;
+    }
+
     /** La versión que nombra la redirección, o null si no es exactamente lo esperado. */
     public static String deEnlace(String destino) {
+        return leer(ENLACE, destino);
+    }
+
+    public static String deEnlaceHome(String destino) {
+        return leer(ENLACE_HOME, destino);
+    }
+
+    private static String leer(Pattern forma, String destino) {
         if (destino == null) return null;
-        Matcher m = ENLACE.matcher(destino.trim());
+        Matcher m = forma.matcher(destino.trim());
         return m.matches() ? m.group(1) : null;
     }
 

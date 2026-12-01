@@ -78,8 +78,9 @@ public final class Inicio extends Activity {
     private View cajaMuelle;
     private Pildora pildora;
     private boolean moviendo, okAbajo, okLargo, visible;
-    /** Versión de Tamix IPTV que se ofrece instalar, o null. */
+    /** Versión que se ofrece instalar, o null; de Tamix Home si «deHome», si no de Tamix IPTV (que va primero). */
     private String novedad, novedadAvisada;
+    private boolean deHome, instalandoHome;
     private boolean hayTamix = true, bajando, mirando;
     private Intent confirmar;
     private long ultimaTecla;
@@ -500,8 +501,8 @@ public final class Inicio extends Activity {
         String n = "", d = "", f = null;
         ContratoSeguir s = null;
         if (y == BOTONES && x < extra) {
-            n = "Tamix IPTV " + novedad;
-            d = bajando ? "Descargando la actualización…" : confirmar != null ? "Confirma la instalación en pantalla" : hayTamix ? "Hay una versión nueva. Pulsa OK para instalarla"
+            n = nombreNovedad() + " " + novedad;
+            d = bajando ? "Descargando la actualización…" : confirmar != null ? "Confirma la instalación en pantalla" : deHome || hayTamix ? "Hay una versión nueva. Pulsa OK para instalarla"
                     : "Pulsa OK para descargarla e instalarla";
             f = "cine";
         } else if (y == BOTONES) {
@@ -802,7 +803,11 @@ public final class Inicio extends Activity {
         return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT);
     }
 
-    // --- Versión nueva de Tamix IPTV ---
+    // --- Versión nueva de Tamix IPTV o de Tamix Home ---
+
+    private String nombreNovedad() {
+        return deHome ? "Tamix Home" : "Tamix IPTV";
+    }
 
     /** Mira en GitHub como mucho cada seis horas; entre medias compara con lo último que vio. */
     private void mirarNovedad(boolean ahoraMismo) {
@@ -811,26 +816,33 @@ public final class Inicio extends Activity {
         final long ahora = System.currentTimeMillis();
         final boolean toca = ahoraMismo || Math.abs(ahora - prefs.novedadMirada()) > 6 * 3600_000L;
         new Thread(() -> {
-            String vista = prefs.novedadVista();
+            String vista = prefs.novedadVista(), vistaHome = prefs.homeVista();
             if (toca) {
-                String p = Novedad.publicada();
+                String h = Novedad.publicada(true);
+                if (h != null) prefs.homeVista(vistaHome = h);
+                String p = Novedad.publicada(false);
                 if (p != null) prefs.novedadVista(vista = p, ahora);
             }
-            final String puesta = Novedad.instalada(this);
-            final String ofrecer = com.tamix.home.logica.Version.ofrecer(vista, prefs.novedadSaltada(), puesta);
+            final String puesta = Novedad.instalada(this), propia = Novedad.instalada(this, true);
+            final String iptv = com.tamix.home.logica.Version.ofrecer(vista, prefs.novedadSaltada(), puesta);
+            // Sin saber la propia versión no se ofrece nada: «ofrecer» lo tomaría por «no instalada».
+            final String home = iptv != null || propia == null ? null
+                    : com.tamix.home.logica.Version.ofrecer(vistaHome, prefs.homeSaltada(), propia);
             mano.post(() -> {
                 mirando = false;
-                ponerNovedad(ofrecer, puesta != null);
+                if (bajando) return; // no cambiar de app a mitad de una descarga
+                ponerNovedad(iptv != null ? iptv : home, puesta != null, home != null);
             });
         }, "novedad").start();
     }
 
-    private void ponerNovedad(String v, boolean instalada) {
+    private void ponerNovedad(String v, boolean instalada, boolean home) {
         hayTamix = instalada;
-        boolean igual = v == null ? novedad == null : v.equals(novedad);
+        boolean igual = (v == null ? novedad == null : v.equals(novedad)) && home == deHome;
+        deHome = home;
         int antes = novedad != null ? 1 : 0, ahora = v != null ? 1 : 0;
         novedad = v;
-        if (v != null) pildora.texto(instalada ? "Actualizar Tamix IPTV" : "Instalar Tamix IPTV");
+        if (v != null) pildora.texto((home || instalada ? "Actualizar " : "Instalar ") + nombreNovedad());
         pildora.setVisibility(v != null ? View.VISIBLE : View.GONE);
         if (antes != ahora) {
             boolean arriba = foco.fila() == BOTONES, enAviso = arriba && antes == 1 && foco.pos(BOTONES) == 0;
@@ -839,9 +851,10 @@ public final class Inicio extends Activity {
             if (enAviso) foco.volver(); // el aviso se va: de vuelta a Películas
             else if (arriba) foco.poner(BOTONES, Math.max(0, x));
         }
-        if (v != null && !v.equals(novedadAvisada) && visible && capas.isEmpty()) {
-            novedadAvisada = v;
-            aviso(instalada ? "Hay una versión nueva de Tamix IPTV (" + v + "). Sube y pulsa «Actualizar»"
+        String clave = nombreNovedad() + " " + v;
+        if (v != null && !clave.equals(novedadAvisada) && visible && capas.isEmpty()) {
+            novedadAvisada = clave;
+            aviso(home || instalada ? "Hay una versión nueva de " + nombreNovedad() + " (" + v + "). Sube y pulsa «Actualizar»"
                     : "Tamix IPTV no está instalada. Sube y pulsa «Instalar»");
         }
         if (!igual || antes != ahora) pintar(visible);
@@ -854,20 +867,25 @@ public final class Inicio extends Activity {
             aviso("Ya se está descargando");
             return;
         }
-        String puesta = Novedad.instalada(this);
+        final boolean home = deHome;
+        String puesta = Novedad.instalada(this, home);
         List<Panel.Opcion> l = new ArrayList<>();
         l.add(new Panel.Opcion("Descargar e instalar", null, () -> {
             cerrarCapa();
-            bajarNovedad(v);
+            bajarNovedad(v, home);
         }));
         l.add(new Panel.Opcion("Ahora no", null, this::cerrarCapa));
         // Sin Tamix IPTV no hay «no avisarme»: el botón de instalarla se queda hasta que esté.
         if (puesta != null) l.add(new Panel.Opcion("No avisarme de esta versión", null, () -> {
-            prefs.novedadSaltada(v);
+            if (home) prefs.homeSaltada(v);
+            else prefs.novedadSaltada(v);
             cerrarCapa();
-            ponerNovedad(null, hayTamix);
+            ponerNovedad(null, hayTamix, false);
         }));
-        abrirCapa(new Panel(this, "Tamix IPTV " + v, (puesta == null
+        abrirCapa(new Panel(this, nombreNovedad() + " " + v, (home
+                ? "Tienes la " + puesta + ". Se descarga de GitHub (unos 10 MB) y se instala encima: no se pierden los ajustes. "
+                + "Al terminar, Tamix Home se cierra un momento y vuelve; si no, pulsa Inicio."
+                : puesta == null
                 ? "Tamix IPTV no está instalada. Se descarga la última versión de GitHub (unos 20 MB) y se instala."
                 : "Tienes la " + puesta + ". Se descarga de GitHub (unos 20 MB) y se instala encima: "
                 + "no se pierden las listas ni los ajustes.")
@@ -886,13 +904,15 @@ public final class Inicio extends Activity {
         }
     }
 
-    private void bajarNovedad(String v) {
+    private void bajarNovedad(String v, boolean home) {
         bajando = true;
-        avisoFijo("Descargando Tamix IPTV " + v + "…");
+        instalandoHome = home;
+        final String que = (home ? "Tamix Home " : "Tamix IPTV ") + v;
+        avisoFijo("Descargando " + que + "…");
         final Context app = getApplicationContext();
         new Thread(() -> {
-            String pega = Novedad.instalar(app, pc -> mano.post(() -> {
-                if (bajando && pc >= 0) avisoFijo("Descargando Tamix IPTV " + v + "… " + pc + " %");
+            String pega = Novedad.instalar(app, home, pc -> mano.post(() -> {
+                if (bajando && pc >= 0) avisoFijo("Descargando " + que + "… " + pc + " %");
             }));
             mano.post(() -> {
                 // Entregada al instalador ya no se «descarga»: si el usuario cierra la confirmación, puede repetir.
@@ -914,11 +934,11 @@ public final class Inicio extends Activity {
         }
         confirmar = null;
         if (estado == android.content.pm.PackageInstaller.STATUS_SUCCESS) {
-            aviso("Tamix IPTV está al día");
+            aviso((instalandoHome ? "Tamix Home" : "Tamix IPTV") + " está al día");
         } else if (estado == android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED) {
             aviso("Instalación cancelada");
         } else {
-            aviso("No se ha podido instalar. Prueba desde Tamix IPTV › Ajustes");
+            aviso(instalandoHome ? "No se ha podido instalar Tamix Home" : "No se ha podido instalar. Prueba desde Tamix IPTV › Ajustes");
         }
         mirarNovedad(false);
     }

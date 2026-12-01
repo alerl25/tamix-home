@@ -46,7 +46,7 @@ Más capturas en [`docs/`](docs).
 - **Tiempo** bajo el reloj (Open-Meteo): temperatura, estado, ciudad, mínima y máxima. Ajustes › Tiempo: lista de capitales de provincia, escribir otra población, «Detectar por la conexión» o no enseñarlo.
 - **Día y noche automático**: de día fondos luminosos, de noche nocturnos y la pantalla un 20 % más apagada. Manda la puesta de sol de la ciudad elegida; sin ese dato, la hora (noche de 20 a 7).
 - **Fondos**: 13 fotografías reales con licencia libre (`FONDOS.md`), o la **foto del día** de Wikimedia Commons, con autor y licencia en pantalla.
-- **Versión nueva de Tamix IPTV**: aviso y botón para instalarla (apartado siguiente).
+- **Versión nueva de Tamix IPTV y de Tamix Home**: aviso y botón para instalarla (apartado siguiente).
 - **Memoria libre** en Ajustes; si al abrir quedan menos de 150 MB, lo avisa una vez.
 - **La primera vez** pregunta el nombre (para el saludo) y la ciudad del tiempo. Atrás lo salta.
 - **Copia de los ajustes** al PC y de vuelta (o a otro Fire TV) con `scripts/5-copia.sh`.
@@ -62,6 +62,8 @@ Tamix Home **no lleva dentro** la APK de Tamix IPTV (son unos 20 MB y se quedar�
 - **Si está instalada pero hay una versión nueva**: aparece «Actualizar Tamix IPTV». «No avisarme de esta versión» lo calla hasta la siguiente.
 
 Al pulsar «Descargar e instalar» baja el `Tamix-IPTV-<versión>-Android.apk` de la última versión, comprueba que es Tamix IPTV (`com.tamix.iptv`) y que lleva **la firma correcta**, y abre el instalador del sistema, que pide confirmar. Firma correcta: la de la Tamix instalada, si la hay; si no, la del certificado oficial de Tamix (huella SHA-256 `f786c18b…d5e2`, fijada en `logica/Version.java`) o la de quien firmó Tamix Home. Actualizando no se pierden listas ni ajustes. Consulta GitHub como mucho cada 6 horas.
+
+**Tamix Home también se avisa a sí misma** (desde la 0.5.0): cuando hay una release nueva en este repositorio, aparece «Actualizar Tamix Home», con las mismas comprobaciones (paquete `com.tamix.home` y la firma de la instalada) y la confirmación del sistema. Si hay novedad de las dos, primero se ofrece la de Tamix IPTV. Al instalarse, Tamix Home se cierra un momento; si no vuelve sola, se pulsa Inicio. Para publicar una versión: etiqueta `vX.Y.Z`, marcada Latest y con `Tamix-Home-X.Y.Z.apk` (versionCode mayor que el anterior). Las versiones hasta la 0.4.1 no llevan este aviso: se actualizan una vez con `2-instalar.sh`.
 
 No depende de un número de versión concreto: siempre coge la última publicada. **Tamix IPTV se actualizará en breve a una versión nueva**; cuando se publique, Tamix Home la ofrecerá sola.
 
@@ -165,7 +167,7 @@ bash scripts/6-limpiar.sh <IP> memoria       # memoria total y disponible del ap
 - Lleva una lista de **NUNCA** (inicio de Amazon, actualizaciones del sistema, Ajustes, mando y Bluetooth, emparejado con la app del móvil, tienda, teclado, WebView —Tamix la usa—, DRM, red, Downloader, YouTube, Tamix): aunque alguien los añada a un lote, el guion se niega.
 - Los lotes se pueden sustituir con `LISTA_1="paq1 paq2…"` (hasta `LISTA_4`).
 
-**Después de cada lote**, comprueba a mano: el inicio de Amazon pinta (Tamix Home › Ajustes › «Ver el inicio de Amazon»), Ajustes del Fire TV abre, la tienda, Prime Video, YouTube, Downloader, el mando y la app Fire TV del móvil. **Al primer fallo: `deshacer`.**
+**Después de cada lote**, comprueba a mano: el inicio de Amazon pinta (Tamix Home › Ajustes › «Dejar de usar Tamix Home» › «Pausar»; luego Botón Inicio para volver), Ajustes del Fire TV abre, la tienda, Prime Video, YouTube, Downloader, el mando y la app Fire TV del móvil. **Al primer fallo: `deshacer`.**
 
 ### Qué desactiva cada lote
 
@@ -246,7 +248,7 @@ Los originales están en `fondos/` y no van en la APK. `python scripts/hornear-f
 
 | Para qué | Sitio | Cuándo | Qué se envía |
 |---|---|---|---|
-| Versión de Tamix IPTV | `github.com` (`alerl25/tamix-iptv-releases`) | cada 6 h como mucho; la descarga, solo si se pide | nada |
+| Versión de Tamix IPTV y de Tamix Home | `github.com` (`alerl25/tamix-iptv-releases` y `alerl25/tamix-home`) | cada 6 h como mucho; la descarga, solo si se pide | nada |
 | Tiempo | `api.open-meteo.com` | cada 30 min | las coordenadas de la ciudad elegida |
 | Buscar o detectar la ciudad | `geocoding-api.open-meteo.com`, `ipwho.is` | solo al pedirlo en Ajustes › Tiempo | el nombre escrito; `ipwho.is` ve la IP, como cualquier web |
 | Foto del día | `commons.wikimedia.org` | una búsqueda y una descarga al día, solo con ese fondo | nada |
@@ -278,7 +280,7 @@ Compilación sin Gradle (`construir.sh`: `aapt2`, `javac`, `d8`, `zipalign`, `ap
 |---|---|
 | `Inicio` | Única pantalla: foco propio (`logica/Foco`), páginas y teclas |
 | `Fondo`, `Cristal`, `Pintor` | Foto con el velo ya pintado (`scripts/hornear-fondos.py`), decodificada directa a memoria de vídeo; el cristal es una copia a 1/8 desenfocada |
-| `Novedad`, `Pildora`, `logica/Version` | Instalar o actualizar Tamix IPTV: qué ofrecer, descarga, firma, instalador |
+| `Novedad`, `Pildora`, `logica/Version` | Instalar o actualizar Tamix IPTV y actualizar Tamix Home: qué ofrecer, descarga, firma, instalador |
 | `Red` | Única puerta a Internet: HTTPS y lista cerrada de sitios |
 | `Tiempo`, `logica/Clima`, `logica/Ciudades` | Tiempo de Open-Meteo, textos y capitales |
 | `FotoDia`, `logica/FotoLibre` | Foto del día y su crédito |
@@ -289,7 +291,7 @@ Compilación sin Gradle (`construir.sh`: `aapt2`, `javac`, `d8`, `zipalign`, `ap
 | `EstadoProvider`, `Estado` | Órdenes entre procesos (no exportado) y guarda contra fallos |
 | `SeguirProvider` | Buzón de «Para seguir viendo», permiso de firma (`CONTRATO-TAMIX.md`) |
 
-Pruebas de lógica (195, sin librerías): `pruebas/com/tamix/home/logica/Pruebas.java`, se ejecutan con `bash construir.sh pruebas`.
+Pruebas de lógica (204, sin librerías): `pruebas/com/tamix/home/logica/Pruebas.java`, se ejecutan con `bash construir.sh pruebas`.
 
 ## Límites conocidos
 
