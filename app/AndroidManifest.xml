@@ -7,6 +7,8 @@
          Red.java, solo HTTPS y solo a esos sitios. Ni leer la pantalla ni ver el uso de otras apps. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Solo para cerrar, al volver al inicio, lo que Fire OS deja cargado en segundo plano (Prime Video). -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 

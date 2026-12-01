@@ -49,6 +49,7 @@ Más capturas en [`docs/`](docs).
 - **Día y noche automático**: de día fondos luminosos, de noche nocturnos y la pantalla un 20 % más apagada. Manda la puesta de sol de la ciudad elegida; sin ese dato, la hora (noche de 20 a 7).
 - **Fondos**: 13 fotografías reales con licencia libre (`FONDOS.md`), o la **foto del día** de Wikimedia Commons, con autor y licencia en pantalla.
 - **Versión nueva de Tamix IPTV y de Tamix Home**: aviso y botón para instalarla (apartado siguiente).
+- **Cierra las apps pesadas que no usas** al volver al inicio: Prime Video (Fire OS lo precarga y deja ~100 MB cargados) y las apps instaladas por ti, salvo Tamix IPTV; no toca el inicio, los ajustes ni la tienda de Amazon, ni lo que está en primer plano. Se quita en Ajustes › «Cerrar apps en segundo plano».
 - **Memoria libre** en Ajustes; si al abrir quedan menos de 150 MB, lo avisa una vez.
 - **La primera vez** pregunta el nombre (para el saludo) y la ciudad del tiempo. Atrás lo salta.
 - **Copia de los ajustes** al PC y de vuelta (o a otro Fire TV) con `scripts/5-copia.sh`.
@@ -63,9 +64,9 @@ Tamix Home **no lleva dentro** la APK de Tamix IPTV (son unos 20 MB y se quedar�
 - **Si Tamix IPTV no está instalada**: arriba aparece «Instalar Tamix IPTV» y un aviso. Pulsar cualquiera de las cuatro tarjetas de Tamix también ofrece instalarla.
 - **Si está instalada pero hay una versión nueva**: aparece «Actualizar Tamix IPTV». «No avisarme de esta versión» lo calla hasta la siguiente.
 
-Al pulsar «Descargar e instalar» baja el `Tamix-IPTV-<versión>-Android.apk` de la última versión, comprueba que es Tamix IPTV (`com.tamix.iptv`) y que lleva **la firma correcta**, y abre el instalador del sistema, que pide confirmar. Firma correcta: la de la Tamix instalada, si la hay; si no, la del certificado oficial de Tamix (huella SHA-256 `f786c18b…d5e2`, fijada en `logica/Version.java`) o la de quien firmó Tamix Home. Actualizando no se pierden listas ni ajustes. Consulta GitHub como mucho cada 6 horas.
+Al pulsar «Descargar e instalar» baja el `Tamix-IPTV-<versión>-Android.apk` de la última versión, comprueba que es Tamix IPTV (`com.tamix.iptv`) y que lleva **la firma correcta**, y abre el instalador del sistema, que pide confirmar. Firma correcta: la de la Tamix instalada, si la hay; si no, la del certificado oficial de Tamix (huella SHA-256 `f786c18b…d5e2`, fijada en `logica/Version.java`) o la de quien firmó Tamix Home. Actualizando no se pierden listas ni ajustes. Consulta GitHub como mucho cada 5 minutos (dos peticiones sin cuerpo).
 
-**Tamix Home también se avisa a sí misma** (desde la 0.5.0): cuando hay una release nueva en este repositorio, aparece «Actualizar Tamix Home», con las mismas comprobaciones (paquete `com.tamix.home` y la firma de la instalada) y la confirmación del sistema. Si hay novedad de las dos, primero se ofrece la de Tamix IPTV. Al instalarse, Tamix Home se cierra un momento; si no vuelve sola, se pulsa Inicio. Para publicar una versión: etiqueta `vX.Y.Z`, marcada Latest y con `Tamix-Home-X.Y.Z.apk` (versionCode mayor que el anterior). Las versiones hasta la 0.4.1 no llevan este aviso: se actualizan una vez con `2-instalar.sh`.
+**Tamix Home también se avisa a sí misma** (desde la 0.5.0): cuando hay una release nueva en este repositorio (se mira cada 5 minutos mientras se ve el inicio), aparece «Actualizar Tamix Home», con las mismas comprobaciones (paquete `com.tamix.home` y la firma de la instalada) y la confirmación del sistema. Si hay novedad de las dos, primero se ofrece la de Tamix IPTV. Al instalarse, Tamix Home se cierra un momento; si no vuelve sola, se pulsa Inicio. Para publicar una versión: etiqueta `vX.Y.Z`, marcada Latest y con `Tamix-Home-X.Y.Z.apk` (versionCode mayor que el anterior). Las versiones hasta la 0.4.1 no llevan este aviso: se actualizan una vez con `2-instalar.sh`.
 
 No depende de un número de versión concreto: siempre coge la última publicada. **Tamix IPTV se actualizará en breve a una versión nueva**; cuando se publique, Tamix Home la ofrecerá sola.
 
@@ -250,7 +251,7 @@ Los originales están en `fondos/` y no van en la APK. `python scripts/hornear-f
 
 | Para qué | Sitio | Cuándo | Qué se envía |
 |---|---|---|---|
-| Versión de Tamix IPTV y de Tamix Home | `github.com` (`alerl25/tamix-iptv-releases` y `alerl25/tamix-home`) | cada 6 h como mucho; la descarga, solo si se pide | nada |
+| Versión de Tamix IPTV y de Tamix Home | `github.com` (`alerl25/tamix-iptv-releases` y `alerl25/tamix-home`) | cada 5 min como mucho; la descarga, solo si se pide | nada |
 | Tiempo | `api.open-meteo.com` | cada 30 min | las coordenadas de la ciudad elegida |
 | Buscar o detectar la ciudad | `geocoding-api.open-meteo.com`, `ipwho.is` | solo al pedirlo en Ajustes › Tiempo | el nombre escrito; `ipwho.is` ve la IP, como cualquier web |
 | Foto del día | `commons.wikimedia.org` | una búsqueda y una descarga al día, solo con ese fondo | nada |

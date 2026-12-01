@@ -60,6 +60,22 @@ final class Apps {
         return nombres;
     }
 
+    /**
+     * Apps con pantalla propia cuyo proceso puede quedar cargado en segundo plano sin que nadie lo use:
+     * Prime Video (Fire OS lo precarga) y las que instaló el usuario. Nunca Tamix IPTV (cerrarla obliga a
+     * cargar entera la web otra vez), ni el inicio, los ajustes o la tienda de Amazon.
+     */
+    java.util.List<String> sobranEnSegundoPlano() {
+        java.util.List<String> r = new java.util.ArrayList<>();
+        for (Map.Entry<String, ActivityInfo> e : instaladas.entrySet()) {
+            String p = e.getKey();
+            if (!OrdenApps.cerrableEnSegundoPlano(p, (e.getValue().applicationInfo.flags
+                    & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0)) continue;
+            r.add(p);
+        }
+        return r;
+    }
+
     boolean hay(String paquete) {
         return instaladas.containsKey(paquete);
     }

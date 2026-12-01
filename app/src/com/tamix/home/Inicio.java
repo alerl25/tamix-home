@@ -101,6 +101,7 @@ public final class Inicio extends Activity {
             ponerDiaNoche(true);
             mirarTiempo(false);
             mirarFotoDia();
+            mirarNovedad(false); // cada minuto mientras se ve el inicio; el límite de 5 minutos lo pone mirarNovedad
         }
     };
     private final BroadcastReceiver cambios = new BroadcastReceiver() {
@@ -192,6 +193,7 @@ public final class Inicio extends Activity {
         mirarTiempo(false);
         mirarFotoDia();
         avisarMemoria();
+        liberarMemoria();
         presentarse();
         if (confirmar != null) pedirConfirmacion(confirmar);
     }
@@ -812,12 +814,15 @@ public final class Inicio extends Activity {
         return deHome ? "Tamix Home" : "Tamix IPTV";
     }
 
-    /** Mira en GitHub como mucho cada seis horas; entre medias compara con lo último que vio. */
+    /** Cada cuánto se pregunta a GitHub: son dos peticiones sin cuerpo (unos 600 bytes), así que 5 minutos no pesan. */
+    private static final long MIRAR_CADA_MS = 5 * 60_000L;
+
+    /** Mira en GitHub como mucho cada cinco minutos; entre medias compara con lo último que vio. */
     private void mirarNovedad(boolean ahoraMismo) {
         if (mirando) return;
         mirando = true;
         final long ahora = System.currentTimeMillis();
-        final boolean toca = ahoraMismo || Math.abs(ahora - prefs.novedadMirada()) > 6 * 3600_000L;
+        final boolean toca = ahoraMismo || Math.abs(ahora - prefs.novedadMirada()) > MIRAR_CADA_MS;
         new Thread(() -> {
             String vista = prefs.novedadVista(), vistaHome = prefs.homeVista();
             if (toca) {
@@ -963,6 +968,27 @@ public final class Inicio extends Activity {
     }
 
     // --- Tiempo, foto del día y memoria ---
+
+    /**
+     * Al volver al inicio, cierra lo que quedó cargado en segundo plano (Prime Video y las apps que no son del sistema,
+     * salvo Tamix IPTV). Solo mata procesos que ya están en
+     * segundo plano (nunca el que se está viendo ni un servicio en primer plano): la app vuelve a abrirse
+     * de cero la próxima vez, algo más despacio, y Tamix IPTV gana esa memoria.
+     */
+    private void liberarMemoria() {
+        if (!prefs.liberar()) return;
+        mano.postDelayed(() -> {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            if (am == null) return;
+            for (String p : apps.sobranEnSegundoPlano()) {
+                try {
+                    am.killBackgroundProcesses(p);
+                } catch (SecurityException sinPermiso) {
+                    return;
+                }
+            }
+        }, 1500);
+    }
 
     private static java.lang.ref.WeakReference<Inicio> viva = new java.lang.ref.WeakReference<>(null);
 
