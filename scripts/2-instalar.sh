@@ -8,9 +8,13 @@ if [ -z "${APK:-}" ]; then
   for f in "$RAIZ/salida/tamix-home.apk" "$RAIZ/salida/tamix-home-debug.apk"; do [ -f "$f" ] && { APK=$f; break; }; done
 fi
 if [ -z "${APK:-}" ]; then
-  APK="$RAIZ/salida/Tamix-Home.apk"; mkdir -p "$RAIZ/salida"
-  echo "Descargando la última Tamix Home publicada…"
-  curl -fL --retry 2 -o "$APK" https://github.com/alerl25/tamix-home/releases/latest/download/Tamix-Home.apk
+  REPO=https://github.com/alerl25/tamix-home/releases
+  # «latest» redirige a la etiqueta de la última versión: de ahí sale el número que lleva la APK en el nombre.
+  V=$(curl -fsSI --retry 2 "$REPO/latest" | tr -d '' | sed -n 's|^[Ll]ocation: .*/releases/tag/v\([0-9][0-9.]*\)$||p')
+  [ -n "$V" ] || { echo "No se ha podido saber cuál es la última versión. Descárgala de $REPO/latest y repite con APK=ruta"; exit 1; }
+  APK="$RAIZ/salida/Tamix-Home-$V.apk"; mkdir -p "$RAIZ/salida"
+  echo "Descargando Tamix Home $V…"
+  curl -fL --retry 2 -o "$APK" "$REPO/download/v$V/Tamix-Home-$V.apk"
 fi
 echo "Instalando $APK"
 "$ADB" -s "$DE" install -r "$(_win "$APK")" || {

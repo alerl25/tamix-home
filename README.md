@@ -105,7 +105,7 @@ bash scripts/3-tomar-inicio.sh <IP>    # 3. el botón Inicio abre Tamix Home (so
 
 **1. Foto previa** (`1-foto-previa.sh`): guarda en el PC (`salida/copias/antes-tamix-home-<fecha>/`) la lista de paquetes, los desactivados, todos los ajustes (`settings list secure/global/system`), las propiedades y el estado de accesibilidad. Genera `tamix-volver.sh` **con los valores de antes dentro** y lo sube al aparato (`/data/local/tmp/tamix-volver.sh`). Si ya había uno de una vez anterior, lo conserva (es el que tiene los valores originales).
 
-**2. Instalar** (`2-instalar.sh`): instala la APK y la abre. **El botón Inicio sigue siendo de Amazon.** Qué APK usa: la de `APK=ruta`, si la das; si no, la que hayas compilado en `salida/`; si no hay ninguna, **descarga la última publicada** de las [releases de este repositorio](https://github.com/alerl25/tamix-home/releases/latest) (`Tamix-Home.apk`, firmada con la clave oficial). Además concede a Tamix Home «instalar apps desconocidas» (`appops`), para que el botón de instalar o actualizar Tamix IPTV no tenga que pedirlo; se quita al desinstalar. Si dice `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, ya hay una Tamix Home firmada con otra clave: guarda los ajustes (`bash scripts/5-copia.sh <IP> guardar`), desinstálala (`adb -s <IP>:5555 uninstall com.tamix.home`) y repite.
+**2. Instalar** (`2-instalar.sh`): instala la APK y la abre. **El botón Inicio sigue siendo de Amazon.** Qué APK usa: la de `APK=ruta`, si la das; si no, la que hayas compilado en `salida/`; si no hay ninguna, **descarga la última publicada** de las [releases de este repositorio](https://github.com/alerl25/tamix-home/releases/latest) (`Tamix-Home-<versión>.apk`, la única APK de cada release, firmada con la clave oficial). Además concede a Tamix Home «instalar apps desconocidas» (`appops`), para que el botón de instalar o actualizar Tamix IPTV no tenga que pedirlo; se quita al desinstalar. Si dice `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, ya hay una Tamix Home firmada con otra clave: guarda los ajustes (`bash scripts/5-copia.sh <IP> guardar`), desinstálala (`adb -s <IP>:5555 uninstall com.tamix.home`) y repite.
 
 **3. Tomar Inicio** (`3-tomar-inicio.sh`): cambia **dos ajustes** del aparato:
 - añade el servicio de Tamix Home a `enabled_accessibility_services`, **conservando los que haya** (p. ej. Mouse Toggle), y pone `accessibility_enabled=1`;
@@ -234,7 +234,7 @@ Las contraseñas van siempre por variable de entorno, nunca en el repositorio. T
 - Instalar y actualizar Tamix IPTV **sí** funciona: se comprueba contra la huella del certificado oficial de Tamix.
 - Cambiar de clave obliga a desinstalar la Tamix Home anterior (guarda antes los ajustes con `5-copia.sh`).
 
-La versión oficial (la de las releases) se firma con la clave de Tamix IPTV, que no está en el repositorio. Certificado: `CN=Tamix IPTV, O=Tamix IPTV, C=ES`, SHA-256 `f786c18b1b44cf8f8cfc75fac815e13aa4c114480f02b40eaca904311058d5e2`. Comprobar una APK: `apksigner verify --print-certs Tamix-Home.apk`.
+La versión oficial (la de las releases) se firma con la clave de Tamix IPTV, que no está en el repositorio. Certificado: `CN=Tamix IPTV, O=Tamix IPTV, C=ES`, SHA-256 `f786c18b1b44cf8f8cfc75fac815e13aa4c114480f02b40eaca904311058d5e2`. Comprobar una APK: `apksigner verify --print-certs Tamix-Home-<versión>.apk`.
 
 ### Fondos
 
