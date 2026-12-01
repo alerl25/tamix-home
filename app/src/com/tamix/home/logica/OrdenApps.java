@@ -20,22 +20,7 @@ public final class OrdenApps {
     static final List<String> YOUTUBES = Arrays.asList(YOUTUBE, "com.google.android.youtube.tv", "com.google.android.youtube");
     static final List<String> FIJAS = Arrays.asList(DOWNLOADER, YOUTUBE, PRIME);
 
-    /** Apps de Amazon y de Tamix que no se cierran nunca en segundo plano. */
-    private static final List<String> NO_CERRAR = Arrays.asList(
-            "com.tamix.iptv", "com.tamix.home", "com.amazon.tv.launcher", "com.amazon.venezia",
-            "com.amazon.tv.settings.v2", "com.amazon.tv.settings.core", "com.amazon.ssm", "com.amazon.ftv.screensaver",
-            "com.amazon.ftv.profilepicker");
-
     private OrdenApps() {}
-
-    /**
-     * ¿Se puede cerrar el proceso de esta app cuando está en segundo plano? Prime Video (de sistema, pero
-     * precargada por Fire OS) y toda app que no sea de sistema; lo demás de Amazon, no.
-     */
-    public static boolean cerrableEnSegundoPlano(String paquete, boolean deSistema) {
-        if (NO_CERRAR.contains(paquete)) return false;
-        return PRIME.equals(paquete) || !deSistema;
-    }
 
     /**
      * @param nombres instaladas: paquete → nombre (YouTube se añade aunque falte)

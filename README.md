@@ -49,7 +49,7 @@ Más capturas en [`docs/`](docs).
 - **Día y noche automático**: de día fondos luminosos, de noche nocturnos y la pantalla un 20 % más apagada. Manda la puesta de sol de la ciudad elegida; sin ese dato, la hora (noche de 20 a 7).
 - **Fondos**: 13 fotografías reales con licencia libre (`FONDOS.md`), o la **foto del día** de Wikimedia Commons, con autor y licencia en pantalla.
 - **Versión nueva de Tamix IPTV y de Tamix Home**: aviso y botón para instalarla (apartado siguiente).
-- **Cierra las apps pesadas que no usas** al volver al inicio: Prime Video (Fire OS lo precarga y deja ~100 MB cargados) y las apps instaladas por ti, salvo Tamix IPTV; no toca el inicio, los ajustes ni la tienda de Amazon, ni lo que está en primer plano. Se quita en Ajustes › «Cerrar apps en segundo plano».
+- **Memoria**: Fire OS deja cargados en segundo plano Prime Video y las apps que abres (unos 100 MB cada una). Una app no puede cerrar a otra en Fire OS, así que se hace por ADB: `bash scripts/7-liberar.sh <IP>` (ver [Memoria](#memoria)).
 - **Memoria libre** en Ajustes; si al abrir quedan menos de 150 MB, lo avisa una vez.
 - **La primera vez** pregunta el nombre (para el saludo) y la ciudad del tiempo. Atrás lo salta.
 - **Copia de los ajustes** al PC y de vuelta (o a otro Fire TV) con `scripts/5-copia.sh`.
@@ -125,6 +125,7 @@ Otros guiones:
 | `scripts/4-medir.sh <IP>` | Arranque en frío, memoria, fotogramas (percentiles, GPU) y lo que tarda cada fondo, con un recorrido fijo de teclas. No cambia ajustes |
 | `scripts/5-copia.sh <IP> guardar\|restaurar [fichero]` | Copia de los ajustes de Tamix Home (orden y apps ocultas, ciudad, fondo, nombre…) en el PC, y de vuelta; también sirve para otro Fire TV |
 | `scripts/6-limpiar.sh <IP> …` | Limpieza opcional del aparato (apartado [Limpieza](#limpieza-del-fire-tv-opcional)) |
+| `scripts/7-liberar.sh <IP>` | Cierra Prime Video y las apps que has abierto y siguen cargadas en segundo plano (no cambia ajustes) |
 | `scripts/mando.sh <IP> <órdenes>` | Mando simulado y capturas a `salida/capturas` (para pruebas) |
 | `scripts/volver.sh <IP> [quitar]` | Vuelta atrás completa |
 
@@ -198,6 +199,13 @@ Fuera a propósito (dudosos o peligrosos): `imp`, `media.recommendations`, `syst
 - La tienda o una actualización pueden reactivar paquetes por su cuenta; `ver` lo muestra.
 - **No** se bajan las animaciones del sistema (en Fire OS 8, bajarlas a 0,5 rompe el menú lateral de Amazon) ni se bloquean actualizaciones, DNS o VPN.
 - **ADB por red** queda abierto a tu red de casa (con autorización por PC). Cuando termines, apágalo en Opciones para desarrolladores; se vuelve a activar igual.
+
+## Memoria
+
+Fire OS **precarga Prime Video** y, tras usarla, deja cargada en segundo plano cada app que abres; el Stick 4K Plus tiene 1,7 GB y Tamix IPTV (su web va en un WebView de unos 280 MB) lo nota. Android las cierra solo cuando falta memoria, pero no antes.
+
+- **Una app no puede cerrar a otra en Fire OS:** `killBackgroundProcesses` responde «Invalid packageName» aunque se tengan `KILL_BACKGROUND_PROCESSES` y `QUERY_ALL_PACKAGES` (probado en un Stick 4K Plus, Fire OS 8.1.8.6; la versión 0.5.2 lo intentó y no cerraba nada). Restringir el segundo plano con `appops` tampoco las saca de memoria.
+- **Lo que sí funciona** es `adb shell am kill <paquete>`, que cierra el proceso si ya está en segundo plano: `bash scripts/7-liberar.sh <IP>` lo hace con Prime Video y con las apps que instalaste, y enseña la memoria libre antes y después. Prime Video no vuelve solo al pulsar Inicio: se queda cargado porque lo abriste.
 
 ## Qué probar con el mando
 

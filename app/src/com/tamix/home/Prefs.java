@@ -53,10 +53,6 @@ final class Prefs {
     String homeSaltada() { return p.getString("homeSaltada", ""); }
     void homeSaltada(String v) { p.edit().putString("homeSaltada", v).apply(); }
 
-    /** Cerrar al volver al inicio lo que Fire OS deja cargado en segundo plano. */
-    boolean liberar() { return p.getBoolean("liberar", true); }
-    void liberar(boolean b) { p.edit().putBoolean("liberar", b).apply(); }
-
     /** La primera vez se pregunta el nombre y la ciudad; después, nunca más sin pedirlo. */
     boolean presentado() { return p.getBoolean("presentado", false); }
     void presentado(boolean b) { p.edit().putBoolean("presentado", b).apply(); }

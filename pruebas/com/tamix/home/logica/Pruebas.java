@@ -32,7 +32,6 @@ public final class Pruebas {
         textos();
         pixeles();
         version();
-        cerrables();
         extras();
         System.out.println(bien + " comprobaciones bien, " + mal + " mal");
         if (mal > 0) System.exit(1);
@@ -69,15 +68,6 @@ public final class Pruebas {
         es("mismo día, misma letra", FotoLibre.prefijo(20787), FotoLibre.prefijo(20787));
         es("el salto cabe", true, FotoLibre.salto(20787, 7) >= 0 && FotoLibre.salto(20787, 7) < 7);
         es("sin fotos, salto cero", 0, FotoLibre.salto(20787, 0));
-    }
-
-    static void cerrables() {
-        es("Prime Video, de sistema, sí", true, OrdenApps.cerrableEnSegundoPlano("com.amazon.firebat", true));
-        es("una app de usuario sí", true, OrdenApps.cerrableEnSegundoPlano("com.esaba.downloader", false));
-        es("Tamix IPTV nunca", false, OrdenApps.cerrableEnSegundoPlano("com.tamix.iptv", false));
-        es("el inicio de Amazon nunca", false, OrdenApps.cerrableEnSegundoPlano("com.amazon.tv.launcher", true));
-        es("la tienda nunca", false, OrdenApps.cerrableEnSegundoPlano("com.amazon.venezia", true));
-        es("otra app de sistema, no", false, OrdenApps.cerrableEnSegundoPlano("com.amazon.dp.logger", true));
     }
 
     static void version() {

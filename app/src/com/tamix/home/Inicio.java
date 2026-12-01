@@ -193,7 +193,6 @@ public final class Inicio extends Activity {
         mirarTiempo(false);
         mirarFotoDia();
         avisarMemoria();
-        liberarMemoria();
         presentarse();
         if (confirmar != null) pedirConfirmacion(confirmar);
     }
@@ -968,27 +967,6 @@ public final class Inicio extends Activity {
     }
 
     // --- Tiempo, foto del día y memoria ---
-
-    /**
-     * Al volver al inicio, cierra lo que quedó cargado en segundo plano (Prime Video y las apps que no son del sistema,
-     * salvo Tamix IPTV). Solo mata procesos que ya están en
-     * segundo plano (nunca el que se está viendo ni un servicio en primer plano): la app vuelve a abrirse
-     * de cero la próxima vez, algo más despacio, y Tamix IPTV gana esa memoria.
-     */
-    private void liberarMemoria() {
-        if (!prefs.liberar()) return;
-        mano.postDelayed(() -> {
-            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
-            if (am == null) return;
-            for (String p : apps.sobranEnSegundoPlano()) {
-                try {
-                    am.killBackgroundProcesses(p);
-                } catch (SecurityException sinPermiso) {
-                    return;
-                }
-            }
-        }, 1500);
-    }
 
     private static java.lang.ref.WeakReference<Inicio> viva = new java.lang.ref.WeakReference<>(null);
 

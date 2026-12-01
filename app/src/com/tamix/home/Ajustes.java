@@ -46,11 +46,6 @@ final class Ajustes {
         l.add(new Panel.Opcion("Aplicaciones de la fila", null, () -> aplicaciones(i)));
         l.add(new Panel.Opcion("Memoria libre", i::memoria, () ->
                 i.aviso("Si queda poca, reiniciar el Fire TV es lo que más recupera")));
-        l.add(new Panel.Opcion("Cerrar apps en segundo plano", () -> si(p.liberar()), () -> {
-            p.liberar(!p.liberar());
-            i.aviso(p.liberar() ? "Al volver aquí se cierra lo que Fire OS deja cargado: más memoria para Tamix IPTV"
-                    : "Se deja como lo gestione Fire OS");
-        }));
         l.add(new Panel.Opcion("Copia de los ajustes", () -> "Desde el PC", () ->
                 i.aviso("Se guarda y se recupera con el PC: scripts/5-copia.sh")));
         l.add(new Panel.Opcion("Ajustes del Fire TV", null, () -> {

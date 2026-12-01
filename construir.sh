@@ -6,7 +6,7 @@
 set -euo pipefail
 source "$(dirname "$0")/scripts/entorno.sh"
 cd "$RAIZ"
-VERSION_CODE=9; VERSION_NAME=0.5.2
+VERSION_CODE=10; VERSION_NAME=0.5.3
 [ -z "${CON_CANDADO:-}" ] && tomar_candado
 S=salida; rm -rf $S/clases $S/pruebas $S/gen $S/dex; mkdir -p $S/clases $S/pruebas $S/gen $S/dex
 
