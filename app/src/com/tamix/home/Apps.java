@@ -112,6 +112,8 @@ final class Apps {
 
     // --- Abrir ---
 
+    static final String TIENDA = "com.amazon.venezia";
+
     boolean abrir(String paquete) {
         ActivityInfo a = instaladas.get(paquete);
         if (a != null) {

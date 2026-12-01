@@ -3,6 +3,11 @@
 # No cambia ningún ajuste. Uso: bash scripts/4-medir.sh <IP del Fire TV | emulator-5554>
 source "$(dirname "$0")/comun.sh"
 tecla() { tv input keyevent "KEYCODE_$1"; sleep "${2:-0.6}"; }
+# «force-stop» (arranque en frío) hace que Android apague el servicio del botón Inicio: si estaba activo,
+# se vuelve a activar al salir, también si la medida falla.
+case $(lee secure enabled_accessibility_services) in
+  *"$PAQ/"*) trap 'echo "== Botón Inicio: se vuelve a activar =="; bash "$RAIZ/scripts/3-tomar-inicio.sh" "$IP"' EXIT ;;
+esac
 tv am force-stop $PAQ
 tv logcat -c
 echo "== Arranque en frío =="

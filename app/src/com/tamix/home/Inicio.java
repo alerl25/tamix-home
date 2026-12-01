@@ -720,6 +720,9 @@ public final class Inicio extends Activity {
     // --- Apps ---
 
     void abrirApp(String p) {
+        // En Fire OS 8 la tienda se explora dentro del inicio de Amazon: sin pausar el botón Inicio, Tamix Home
+        // lo taparía al instante y la tarjeta no haría nada. La pausa se quita al salir o al pulsar Inicio.
+        if (Apps.TIENDA.equals(p)) EstadoProvider.pedir(this, "pausar");
         if (apps.abrir(p)) prefs.usada(p);
         else aviso("No se ha podido abrir " + apps.nombre(p));
     }

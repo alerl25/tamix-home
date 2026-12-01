@@ -4,7 +4,9 @@ Pantalla de inicio para **Fire TV** (pensada para el Fire TV Stick 4K Plus, mode
 
 No quita el inicio de Amazon (sin root no se puede, ni conviene): lo **tapa**, y sigue ahí como red de seguridad. Todo se deshace con un comando.
 
-> **Estado honesto (diciembre de 2026): nunca se ha probado en un Fire TV real.** Todo lo comprobado es en el emulador de Android TV 14 y en las pruebas de lógica. Lo que falta por comprobar en el aparato está en [Sin comprobar](#sin-comprobar).
+> **Estado (1 de diciembre de 2026):** probado en un Fire TV Stick 4K Plus (AFTMA08C15, Fire OS 8.1.8.6) con órdenes por ADB: instalación, botón Inicio, reinicio, limpieza por lotes y actualización de Tamix Home desde su propio aviso. Lo que falta, en [Sin comprobar](#sin-comprobar).
+>
+> **La tienda:** en Fire OS 8 se explora dentro del inicio de Amazon. Al abrirla desde Tamix Home, el botón Inicio se pausa para dejarla ver y vuelve a Tamix Home al pulsarlo.
 
 ![Inicio de día](docs/1-inicio-de-dia.jpg)
 
@@ -303,15 +305,13 @@ Pruebas de lógica (204, sin librerías): `pruebas/com/tamix/home/logica/Pruebas
 
 ## Sin comprobar
 
-**Nada de esto se ha probado en un Fire TV real.** En el emulador sí: compilación, 195 pruebas, navegación, tiempo, día y noche, foto del día, bienvenida, copia de ajustes, el aviso de actualización de punta a punta, la **instalación de Tamix IPTV desde cero** (0.4.0: detecta que falta, descarga la 0.39.2, comprueba la firma, abre el instalador e instala) y `6-limpiar.sh` con un paquete del emulador (desactivar, registro y deshacer).
+Probado en un Fire TV real el 1-dic-2026 (con pulsaciones simuladas por ADB): instalación, botón Inicio desde varias apps y en ráfaga, arranque en Tamix Home tras reiniciar, los 4 lotes de `6-limpiar.sh` (y otros paquetes con el mismo guion), y la actualización de Tamix Home desde su aviso (descarga, firma, instalador del sistema e instalación).
 
-Pendiente en el aparato:
-- El botón Inicio con el mando físico (Fire OS 8.1), el reposo y el reinicio.
-- Que el instalador de Fire OS acepte la instalación por sesión (`PackageInstaller`); si no, saldrá «El Fire TV no ha abierto el instalador».
+Pendiente:
+- El botón Inicio **con el mando físico**, y el reposo largo.
+- La actualización de Tamix IPTV desde el aviso en el aparato (usa el mismo código que la de Tamix Home).
 - El teclado de Fire OS con la cruceta en los tres sitios donde sale.
-- `content read/write` por ADB en Fire OS 8 (copia de ajustes).
-- Memoria y fluidez reales (`4-medir.sh`).
-- Los lotes de `6-limpiar.sh` en un Fire TV.
+- Que la limpieza aguante una actualización de Fire OS (deshacer antes).
 
 ## Licencias
 
