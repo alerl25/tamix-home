@@ -1,0 +1,6 @@
+salida/
+clave-local/
+*.jks
+*.keystore
+*.apk
+*.properties

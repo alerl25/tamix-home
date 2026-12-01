@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tamix Home</string>
+    <string name="guardia">Tamix Home (botón Inicio)</string>
+    <string name="guardia_texto">Hace que el botón Inicio abra Tamix Home. Solo sabe qué pantalla se abre; no puede leer lo que hay en ella ni pulsar nada.</string>
+    <string name="permiso_seguir">Entregar «Para seguir viendo» a Tamix Home</string>
+</resources>

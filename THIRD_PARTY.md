@@ -1,0 +1,64 @@
+# Código de terceros
+
+Solo MIT. No se ha copiado nada con licencia GPL. Las fotos, en FONDOS.md.
+
+- **dumbtv** (https://github.com/humblemuzzu/dumbtv, clon 21c57d6): `Guardia` está adaptada de `Guard`, `logica/ReintentoInicio` de `HomeRetry` y parte de `logica/Centinela` de `OwnWindow`. Compilar sin Gradle: `build.sh`.
+- **FireFrame** (https://github.com/dyascj/FireFrame, clon e38aeb3): `logica/ReglaFallos` y `Estado` siguen a `CrashMath` y `Safe`; la pausa y la señal HOME_PRESSED, a `HomeService`; la idea del cristal, a `GlassView`.
+
+## dumbtv
+
+```
+MIT License
+
+Copyright (c) 2026 dumbtv contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The launcher in launcher/ is part of this repository and covered by this licence.
+
+Third-party software is not covered by this licence and is not bundled:
+personalDNSfilter (GPL-2.0), the HaGeZi blocklists (GPL-3.0) and SmartTube (MIT)
+are downloaded by the scripts from their upstream releases under their own terms.
+```
+
+## FireFrame
+
+```
+MIT License
+
+Copyright (c) 2026 CJ Dyas
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

@@ -1,0 +1,61 @@
+package com.tamix.home;
+
+import android.content.Context;
+import android.graphics.Typeface;
+import android.util.TypedValue;
+import android.view.ViewGroup;
+import android.view.animation.Interpolator;
+import android.view.animation.PathInterpolator;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+/** Medidas del boceto (lienzo de 1920x1080) pasadas a la pantalla real, y piezas comunes. */
+final class U {
+    static final Interpolator CRECE = new PathInterpolator(.2f, .9f, .3f, 1.2f);
+    static final Interpolator DESLIZA = new PathInterpolator(.2f, .8f, .2f, 1f);
+    static final int SOMBRA = 0x99000000;
+
+    private static float k = 1f;
+
+    private U() {}
+
+    static void medir(int anchoPantalla) {
+        k = anchoPantalla / 1920f;
+    }
+
+    static float f(float v) { return v * k; }
+    static int p(float v) { return Math.round(v * k); }
+    static int ancho() { return p(1920); }
+    static int alto() { return p(1080); }
+
+    static FrameLayout.LayoutParams en(float x, float y, float w, float h) {
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w < 0 ? (int) w : p(w), h < 0 ? (int) h : p(h));
+        lp.leftMargin = p(x);
+        lp.topMargin = p(y);
+        return lp;
+    }
+
+    static FrameLayout caja(Context c) {
+        FrameLayout f = new FrameLayout(c);
+        libre(f);
+        return f;
+    }
+
+    static void libre(ViewGroup g) {
+        g.setClipChildren(false);
+        g.setClipToPadding(false);
+    }
+
+    static TextView texto(Context c, float tam, int peso, float sombra) {
+        TextView t = new TextView(c);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, f(tam));
+        t.setTextColor(0xFFFFFFFF);
+        t.setTypeface(peso <= 300 ? Typeface.create("sans-serif-light", Typeface.NORMAL)
+                : Typeface.create(Typeface.SANS_SERIF, peso, false));
+        t.setIncludeFontPadding(false);
+        t.setSingleLine(true);
+        if (sombra > 0) t.setShadowLayer(f(sombra), 0, f(2), SOMBRA);
+        t.setFocusable(false);
+        return t;
+    }
+}

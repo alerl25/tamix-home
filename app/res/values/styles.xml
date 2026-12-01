@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Inicio" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#ff05060a</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:colorAccent">#ffffffff</item>
+    </style>
+</resources>
