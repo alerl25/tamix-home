@@ -28,15 +28,20 @@ class Tarjeta extends FrameLayout {
     private boolean enfocada;
 
     Tarjeta(Context c, float w, float h, float r, boolean sombra) {
+        this(c, w, h, r, sombra, false);
+    }
+
+    /** translucida: tarjeta de cristal; su halo va hueco para que la sombra no la oscurezca al enfocarla. */
+    Tarjeta(Context c, float w, float h, float r, boolean sombra, boolean translucida) {
         super(c);
         this.w = w;
         this.h = h;
         U.libre(this);
         if (sombra) addView(new Imagen(c, Pintor.halo(w, h, r, false)), marco());
-        halo = new Imagen(c, Pintor.halo(w, h, r, true));
+        halo = new Imagen(c, translucida ? Pintor.anillo(w, h) : Pintor.halo(w, h, r, true));
         halo.setAlpha(0);
         addView(halo, marco());
-        cara = new Cara(c, U.f(r));
+        cara = new Cara(c, U.f(r), translucida);
         addView(cara, new LayoutParams(U.p(w), U.p(h)));
     }
 
@@ -77,15 +82,19 @@ class Tarjeta extends FrameLayout {
     /** Dibuja el mapa ya pintado; mientras llega, un hueco de cristal. */
     private static final class Cara extends View {
         final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-        private final Paint hueco = new Paint(Paint.ANTI_ALIAS_FLAG), aro = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint hueco = new Paint(Paint.ANTI_ALIAS_FLAG), aro = new Paint(Paint.ANTI_ALIAS_FLAG),
+                luz = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final boolean translucida;
         private final RectF r = new RectF();
         private final float radio, medio;
         Bitmap b;
         boolean foco;
 
-        Cara(Context c, float radio) {
+        Cara(Context c, float radio, boolean translucida) {
             super(c);
             this.radio = radio;
+            this.translucida = translucida;
+            luz.setColor(0x24FFFFFF);
             hueco.setColor(0x1AFFFFFF);
             aro.setStyle(Paint.Style.STROKE);
             aro.setColor(0xF2FFFFFF);
@@ -96,6 +105,8 @@ class Tarjeta extends FrameLayout {
         @Override
         protected void onDraw(Canvas c) {
             r.set(0, 0, getWidth(), getHeight());
+            // En cristal el filtro de brillo no se ve: la luz del foco es un velo blanco, como en los botones.
+            if (foco && translucida) c.drawRoundRect(r, radio, radio, luz);
             if (b != null) c.drawBitmap(b, null, r, p);
             else c.drawRoundRect(r, radio, radio, hueco);
             if (foco) {

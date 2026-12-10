@@ -463,14 +463,22 @@ final class Pintor {
         return b;
     }
 
-    /** Halo con el centro vacío, para lo que es translúcido (botones de cristal). */
+    /** Halo con el centro vacío, para lo que es translúcido (botones y tarjetas de cristal). */
     static Bitmap anillo(float lado) {
-        Bitmap b = halo(lado, lado, U.RADIO, true).copy(Bitmap.Config.ARGB_8888, true);
+        return anillo(lado, lado);
+    }
+
+    static synchronized Bitmap anillo(float w, float h) {
+        String clave = "anillo" + w + "x" + h;
+        Bitmap b = HALOS.get(clave);
+        if (b != null) return b;
+        b = halo(w, h, U.RADIO, true).copy(Bitmap.Config.ARGB_8888, true);
         Canvas c = new Canvas(b);
-        c.scale(b.getWidth() / (lado + 2 * HALO), b.getHeight() / (lado + 2 * HALO));
+        c.scale(b.getWidth() / (w + 2 * HALO), b.getHeight() / (h + 2 * HALO));
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
-        c.drawRoundRect(HALO + 1, HALO + 1, HALO + lado - 1, HALO + lado - 1, U.RADIO - 1, U.RADIO - 1, p);
+        c.drawRoundRect(HALO + 1, HALO + 1, HALO + w - 1, HALO + h - 1, U.RADIO - 1, U.RADIO - 1, p);
+        HALOS.put(clave, b);
         return b;
     }
 

@@ -368,11 +368,12 @@ public final class Inicio extends Activity {
         // El único panel con sombra de la pantalla de inicio: estática, ya desenfocada.
         d.addView(Capa.sombra(this, MUELLE_W, MUELLE_H), Capa.sombraEn(0, 0, MUELLE_W, MUELLE_H));
         muelle = new Cristal(this, X_MUELLE, Y_MUELLE, U.RADIO, Cristal.FINO);
+        muelle.setBackgroundColor(U.TINTA); // hasta que llega el primer fondo, que no se vea la sombra a través
         fondo.unir(muelle);
         d.addView(muelle, U.en(0, 0, MUELLE_W, MUELLE_H));
         float hueco = (MUELLE_W - 48 - 4 * Pintor.SEC_W) / 3;
         for (int i = 0; i < 4; i++) {
-            Tarjeta t = new Tarjeta(this, Pintor.SEC_W, Pintor.SEC_H, U.RADIO, false);
+            Tarjeta t = new Tarjeta(this, Pintor.SEC_W, Pintor.SEC_H, U.RADIO, false, true);
             t.setContentDescription((String) SECCIONES[i][0]);
             secciones.add(t);
             d.addView(t, U.en(24 + i * (Pintor.SEC_W + hueco), 24, Pintor.SEC_W, Pintor.SEC_H));
