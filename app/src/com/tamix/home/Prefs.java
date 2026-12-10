@@ -16,7 +16,7 @@ import java.util.Set;
 
 /** Preferencias. Solo las usa el proceso de la pantalla. */
 final class Prefs {
-    /** Valor de fondo(): la foto acompaña a lo enfocado. */
+    /** Valor de fondo(): el fondo acompaña a lo enfocado. */
     static final String SEGUN_FOCO = "";
     private final SharedPreferences p;
 
@@ -33,7 +33,8 @@ final class Prefs {
     boolean movimiento() { return p.getBoolean("movimiento", true); }
     void movimiento(boolean b) { p.edit().putBoolean("movimiento", b).apply(); }
 
-    String fondo() { return p.getString("fondo", SEGUN_FOCO); }
+    /** Las fotos retiradas el 10-dic-2026 se leen como el campo de color que las sustituye. */
+    String fondo() { return Fondos.vigente(p.getString("fondo", SEGUN_FOCO)); }
     void fondo(String s) { p.edit().putString("fondo", s).putInt("pase", 0).apply(); }
 
     /** Minutos entre fotos; 0 = sin pase automático. */

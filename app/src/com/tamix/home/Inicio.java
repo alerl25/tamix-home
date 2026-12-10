@@ -38,17 +38,22 @@ public final class Inicio extends Activity {
     private static final float[] PAGINA = {0, 0, -24, -450};
     private static final int MAX_FILA = 9;
     /** Cuánto bajan el título y el detalle en «Para seguir viendo» para quedarse dentro de la pantalla. */
-    private static final int TEXTO_EN_SEGUIR = 254;
+    private static final int TEXTO_EN_SEGUIR = 264;
     private static final int PASO_APP = 290, PASO_SEGUIR = 238, DESLIZAR_MS = 380;
     private static final long LARGO_MS = 550;
 
-    /** nombre, detalle, enlace de Tamix, foto de la tarjeta, color 1, color 2, icono, carteles de muestra, fondo de día, fondo de noche. */
+    /** nombre, detalle, enlace de Tamix, icono, fondo de día, fondo de noche (campos de color de Fondos). */
     private static final Object[][] SECCIONES = {
-            {"Películas", "Estrenos, sagas y tu lista", "movies", "cine", 0xFFFF2D55, 0xFFFF7A18, R.drawable.ic_cine, "proyector", "concierto", "proyector", "cine"},
-            {"Series", "Sigue por donde lo dejaste", "series", "salon", 0xFF7A2CFF, 0xFFC13BFF, R.drawable.ic_series, "salon", "bahia", "salon-dia", "salon"},
-            {"Televisión", "Tus canales en directo", "tv", "ciudad", 0xFF0066FF, 0xFF00B7FF, R.drawable.ic_tele, null, null, "ciudad-dia", "ciudad"},
-            {"Deportes", "Partidos de hoy y resultados", "sports", "estadio", 0xFF00A352, 0xFF5FD800, R.drawable.ic_deporte, null, null, "estadio", "noche-futbol"},
+            {"Películas", "Estrenos, sagas y tu lista", "movies", R.drawable.ic_cine, "ascua", "brasa"},
+            {"Series", "Sigue por donde lo dejaste", "series", R.drawable.ic_series, "niebla", "humo"},
+            {"Televisión", "Tus canales en directo", "tv", R.drawable.ic_tele, "alba", "eclipse"},
+            {"Deportes", "Partidos de hoy y resultados", "sports", R.drawable.ic_deporte, "grafito", "tinta"},
     };
+    /** Rejilla vertical de la página (px del lienzo, múltiplos de 8): todo alineado al margen de 96. */
+    private static final float Y_TITULO = 296, Y_DETALLE = 388, Y_MUELLE = 480, MUELLE_H = 280,
+            Y_ROTULO_APPS = 800, Y_APPS = 856, Y_ROTULO_SEGUIR = 1060, Y_SEGUIR = 1116;
+    /** El muelle de cristal sobresale 24 del margen para que las tarjetas queden en 96. */
+    private static final float X_MUELLE = U.MARGEN_X - 24, MUELLE_W = 1920 - 2 * X_MUELLE;
     private static final String[] NOMBRES_BOTON = {"Buscar", "Wifi", "Cambiar fondo", "Ajustes"};
 
     final Handler mano = new Handler(Looper.getMainLooper());
@@ -256,122 +261,129 @@ public final class Inicio extends Activity {
         fondo.movimiento(prefs.movimiento());
         raiz.addView(fondo, new FrameLayout.LayoutParams(U.ancho(), U.alto()));
         veloNoche = new View(this);
-        veloNoche.setBackgroundColor(0xFF03050F);
+        veloNoche.setBackgroundColor(U.TINTA);
         veloNoche.setAlpha(0);
         raiz.addView(veloNoche, new FrameLayout.LayoutParams(U.ancho(), U.alto()));
         pagina = U.caja(this);
         raiz.addView(pagina, U.en(0, 0, 1920, 1560));
         cabecera();
 
-        titulo = U.texto(this, 82, 700, 26);
-        titulo.setLetterSpacing(-.024f);
+        titulo = U.texto(this, U.T_TITULO, 700, 22);
+        titulo.setLetterSpacing(-.02f);
         titulo.setEllipsize(android.text.TextUtils.TruncateAt.END);
         // Holgura a la izquierda para que la sombra del texto no se corte.
         titulo.setPadding(U.p(26), U.p(12), U.p(26), U.p(12));
-        pagina.addView(titulo, U.en(70, 306, 1780, 122));
-        detalle = U.texto(this, 27, 400, 18);
+        pagina.addView(titulo, U.en(U.MARGEN_X - 26, Y_TITULO, 1920 - 2 * U.MARGEN_X + 52, 100));
+        detalle = U.texto(this, U.T_CUERPO, 400, 16);
         detalle.setPadding(U.p(26), U.p(8), U.p(26), U.p(8));
-        detalle.setAlpha(.95f);
-        pagina.addView(detalle, U.en(70, 412, 1780, 56));
+        detalle.setAlpha(.82f);
+        pagina.addView(detalle, U.en(U.MARGEN_X - 26, Y_DETALLE, 1920 - 2 * U.MARGEN_X + 52, 56));
 
         iconoTiempo = new android.widget.ImageView(this);
         iconoTiempo.setVisibility(View.GONE);
-        pagina.addView(iconoTiempo, U.en(98, 222, 34, 34));
-        tiempo = U.texto(this, 25, 400, 18);
+        pagina.addView(iconoTiempo, U.en(U.MARGEN_X, 228, 34, 34));
+        tiempo = U.texto(this, U.T_CUERPO, 400, 16);
         tiempo.setAlpha(.92f);
         tiempo.setVisibility(View.GONE);
-        pagina.addView(tiempo, U.en(144, 220, 900, 40));
+        pagina.addView(tiempo, U.en(U.MARGEN_X + 48, 226, 900, 40));
 
         muelle();
-        rotulo("Tus aplicaciones", 818);
+        rotulo("Tus aplicaciones", Y_ROTULO_APPS);
         filaApps = U.caja(this);
-        pagina.addView(filaApps, U.en(96, 877, 6000, 148));
-        rotuloSeguir = rotulo("Para seguir viendo", 1078);
+        pagina.addView(filaApps, U.en(U.MARGEN_X, Y_APPS, 6000, 148));
+        rotuloSeguir = rotulo("Para seguir viendo", Y_ROTULO_SEGUIR);
         rotuloSeguir.setVisibility(View.GONE);
         filaSeguir = U.caja(this);
-        pagina.addView(filaSeguir, U.en(96, 1137, 6000, 318));
+        pagina.addView(filaSeguir, U.en(U.MARGEN_X, Y_SEGUIR, 6000, 318));
 
-        aviso = U.texto(this, 27, 400, 0);
+        aviso = U.texto(this, U.T_CUERPO, 400, 0);
         aviso.setGravity(Gravity.CENTER);
-        aviso.setPadding(U.p(38), U.p(20), U.p(38), U.p(20));
+        aviso.setPadding(U.p(40), U.p(24), U.p(40), U.p(24));
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setColor(0xE6222838);
-        g.setCornerRadius(U.f(40));
+        g.setColor(0xF215171C);
+        g.setStroke(Math.max(1, U.p(1.5f)), 0x33FFFFFF);
+        g.setCornerRadius(U.f(U.RADIO));
         aviso.setBackground(g);
         aviso.setAlpha(0);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        lp.bottomMargin = U.p(64);
+        lp.bottomMargin = U.p(U.MARGEN_Y);
         raiz.addView(aviso, lp);
 
         // Autor y licencia de la foto del día (muchas son CC BY-SA: hay que citarlo en pantalla).
-        credito = U.texto(this, 18, 400, 8);
+        credito = U.texto(this, U.T_NOTA, 400, 8);
         credito.setAlpha(.72f);
         credito.setVisibility(View.GONE);
         FrameLayout.LayoutParams lc = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
-        lc.bottomMargin = U.p(18);
-        lc.rightMargin = U.p(40);
+        lc.bottomMargin = U.p(24);
+        lc.rightMargin = U.p(U.MARGEN_X);
         raiz.addView(credito, raiz.indexOfChild(aviso), lc);
     }
 
     private void cabecera() {
-        saludo = U.texto(this, 25, 400, 18);
-        saludo.setAlpha(.9f);
-        pagina.addView(saludo, U.en(96, 62, 900, 40));
+        saludo = U.texto(this, U.T_CUERPO, 400, 16);
+        saludo.setAlpha(.82f);
+        pagina.addView(saludo, U.en(U.MARGEN_X, U.MARGEN_Y, 900, 40));
         LinearLayout l = new LinearLayout(this);
         l.setGravity(Gravity.CENTER_VERTICAL);
         l.setClipChildren(false);
-        pagina.addView(l, U.en(94, 92, 900, 110));
-        hora = U.texto(this, 104, 300, 18);
+        pagina.addView(l, U.en(U.MARGEN_X - 4, 96, 900, 110));
+        hora = U.texto(this, U.T_RELOJ, 300, 16);
         hora.setLetterSpacing(-.029f);
         l.addView(hora);
         View raya = new View(this);
-        raya.setBackgroundColor(0x66FFFFFF);
-        LinearLayout.LayoutParams r = new LinearLayout.LayoutParams(Math.max(1, U.p(2)), U.p(68));
-        r.leftMargin = r.rightMargin = U.p(26);
+        raya.setBackgroundColor(0x4DFFFFFF);
+        LinearLayout.LayoutParams r = new LinearLayout.LayoutParams(Math.max(1, U.p(2)), U.p(64));
+        r.leftMargin = r.rightMargin = U.p(32);
         l.addView(raya, r);
-        dia = U.texto(this, 25, 400, 18);
+        dia = U.texto(this, U.T_CUERPO, 400, 16);
         dia.setSingleLine(false);
         dia.setLines(2);
         dia.setLineSpacing(U.f(5), 1);
         l.addView(dia);
         int[] iconos = {R.drawable.ic_lupa, R.drawable.ic_wifi, R.drawable.ic_foto, R.drawable.ic_ajustes};
         for (int i = 0; i < 4; i++) {
-            float x = 1824 - 76 * (4 - i) - 18 * (3 - i);
-            Boton b = new Boton(this, x, 58, iconos[i]);
+            float x = DERECHA - Boton.LADO * (4 - i) - HUECO * (3 - i);
+            Boton b = new Boton(this, x, U.MARGEN_Y, iconos[i]);
             b.setContentDescription(NOMBRES_BOTON[i]);
             fondo.unir(b.cristal);
             botones.add(b);
-            pagina.addView(b, U.en(x, 58, Boton.LADO, Boton.LADO));
+            pagina.addView(b, U.en(x, U.MARGEN_Y, Boton.LADO, Boton.LADO));
         }
-        float px = 1824 - 76 * 4 - 18 * 4 - Pildora.W;
-        pildora = new Pildora(this, px, 58);
+        float px = DERECHA - Boton.LADO * 4 - HUECO * 4 - Pildora.W;
+        pildora = new Pildora(this, px, U.MARGEN_Y);
         pildora.setVisibility(View.GONE);
         fondo.unir(pildora.cristal);
-        pagina.addView(pildora, U.en(px, 58, Pildora.W, Pildora.H));
+        pagina.addView(pildora, U.en(px, U.MARGEN_Y, Pildora.W, Pildora.H));
     }
+
+    /** Botones de arriba: borde derecho en el margen y 24 entre ellos. */
+    private static final float DERECHA = 1920 - U.MARGEN_X, HUECO = 24;
 
     private void muelle() {
         FrameLayout d = U.caja(this);
-        pagina.addView(d, U.en(72, 496, 1776, 280));
+        pagina.addView(d, U.en(X_MUELLE, Y_MUELLE, MUELLE_W, MUELLE_H));
         cajaMuelle = d;
-        muelle = new Cristal(this, 72, 496, 40, 0x21FFFFFF, true);
+        // El único panel con sombra de la pantalla de inicio: estática, ya desenfocada.
+        d.addView(Capa.sombra(this, MUELLE_W, MUELLE_H), Capa.sombraEn(0, 0, MUELLE_W, MUELLE_H));
+        muelle = new Cristal(this, X_MUELLE, Y_MUELLE, U.RADIO, Cristal.FINO);
         fondo.unir(muelle);
-        d.addView(muelle, U.en(0, 0, 1776, 280));
+        d.addView(muelle, U.en(0, 0, MUELLE_W, MUELLE_H));
+        float hueco = (MUELLE_W - 48 - 4 * Pintor.SEC_W) / 3;
         for (int i = 0; i < 4; i++) {
-            Tarjeta t = new Tarjeta(this, 414, 232, 26, false);
+            Tarjeta t = new Tarjeta(this, Pintor.SEC_W, Pintor.SEC_H, U.RADIO, false);
             t.setContentDescription((String) SECCIONES[i][0]);
             secciones.add(t);
-            d.addView(t, U.en(24 + i * 438, 24, 414, 232));
+            d.addView(t, U.en(24 + i * (Pintor.SEC_W + hueco), 24, Pintor.SEC_W, Pintor.SEC_H));
         }
     }
 
     private TextView rotulo(String s, float y) {
-        TextView t = U.texto(this, 29, 600, 10);
+        TextView t = U.texto(this, U.T_ROTULO, 600, 10);
         t.setText(s);
         t.setPadding(U.p(16), U.p(6), U.p(16), U.p(6));
-        pagina.addView(t, U.en(80, y, 900, 48));
+        pagina.addView(t, U.en(U.MARGEN_X - 16, y, 900, 48));
         return t;
     }
 
@@ -445,15 +457,9 @@ public final class Inicio extends Activity {
             for (int i = 0; i < 4; i++) {
                 Object[] s = SECCIONES[i];
                 List<Bitmap> reales = i == 0 ? pelis : i == 1 ? series : new ArrayList<>();
-                Bitmap c1 = null, c2 = null;
-                if (reales.size() == 2) {
-                    c1 = reales.get(0);
-                    c2 = reales.get(1);
-                } else if (s[7] != null) {
-                    c1 = Pintor.asset(this, (String) s[7], 208, 312, Bitmap.Config.RGB_565);
-                    c2 = Pintor.asset(this, (String) s[8], 208, 312, Bitmap.Config.RGB_565);
-                }
-                sec.add(Pintor.seccion(this, (String) s[0], (String) s[3], (Integer) s[4], (Integer) s[5], (Integer) s[6], c1, c2));
+                // Solo portadas reales de Tamix; sin ellas, la tarjeta va limpia.
+                Bitmap c1 = reales.size() == 2 ? reales.get(0) : null, c2 = reales.size() == 2 ? reales.get(1) : null;
+                sec.add(Pintor.seccion(this, (String) s[0], (Integer) s[3], c1, c2));
             }
             mano.post(() -> {
                 for (int i = 0; i < 4; i++) secciones.get(i).imagen(sec.get(i));
@@ -505,13 +511,13 @@ public final class Inicio extends Activity {
             n = nombreNovedad() + " " + novedad;
             d = bajando ? "Descargando la actualización…" : confirmar != null ? "Confirma la instalación en pantalla" : deHome || hayTamix ? "Hay una versión nueva. Pulsa OK para instalarla"
                     : "Pulsa OK para descargarla e instalarla";
-            f = "cine";
+            f = Fondos.deApp(Apps.TAMIX, noche);
         } else if (y == BOTONES) {
             n = NOMBRES_BOTON[x - extra];
         } else if (y == TAMIX) {
             n = (String) SECCIONES[x][0];
             d = (String) SECCIONES[x][1];
-            f = (String) SECCIONES[x][prefs.diaNoche() ? noche ? 10 : 9 : 3];
+            f = (String) SECCIONES[x][prefs.diaNoche() && !noche ? 4 : 5];
         } else if (y == APPS && x < fila.size()) {
             String p = fila.get(x);
             boolean mas = p.equals(Apps.MAS);
@@ -551,7 +557,7 @@ public final class Inicio extends Activity {
         } else if (porFoco != null) {
             fondo.pedir(porFoco, () -> Pintor.fondo(this, porFoco));
         } else if (fondo.vacio()) {
-            final String base = noche || !prefs.diaNoche() ? "cine" : "proyector";
+            final String base = Fondos.base(noche || !prefs.diaNoche());
             fondo.pedir(base, () -> Pintor.fondo(this, base));
         }
     }

@@ -14,15 +14,20 @@ import android.widget.FrameLayout;
 /**
  * Cristal esmerilado: Android 11 no tiene RenderEffect, así que detrás lleva la copia pequeña ya
  * desenfocada del fondo, a tamaño de pantalla y colocada en su sitio, recortada por el contorno.
+ * Encima, el «cristal líquido» sin desenfoque en vivo: tinte translúcido, brillo arriba, sombra
+ * interior abajo y un borde iluminado desde arriba. Todo estático: se pinta solo al cambiar.
  */
 final class Cristal extends FrameLayout {
+    /** Los tres grosores de cristal (blanco translúcido; el denso, tinta para leer encima). */
+    static final int FINO = 0x14FFFFFF, MEDIO = 0x24FFFFFF, DENSO = 0xA60A0B0E;
+
     private final float x0, y0;
     private final Tarjeta.Imagen[] capas = new Tarjeta.Imagen[2];
     private final View tinte;
     private int arriba;
 
     /** x0, y0: su sitio en la pantalla, en medidas del boceto, sin desplazamiento. */
-    Cristal(Context c, float x0, float y0, float radio, int color, boolean brilloArriba) {
+    Cristal(Context c, float x0, float y0, float radio, int color) {
         super(c);
         this.x0 = x0;
         this.y0 = y0;
@@ -43,7 +48,7 @@ final class Cristal extends FrameLayout {
             addView(capas[i], new LayoutParams(U.ancho(), U.alto()));
         }
         capas[1].setAlpha(0);
-        tinte = new Tinte(c, color, r, brilloArriba);
+        tinte = new Tinte(c, color, r);
         addView(tinte, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
     }
 
@@ -82,27 +87,39 @@ final class Cristal extends FrameLayout {
     private static final class Tinte extends View {
         private final int color;
         private final float r;
-        private final boolean brillo;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint brillo = new Paint(Paint.DITHER_FLAG), sombra = new Paint(Paint.DITHER_FLAG),
+                borde = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float altoBrillo, desdeSombra, mitad;
 
-        Tinte(Context c, int color, float r, boolean brillo) {
+        Tinte(Context c, int color, float r) {
             super(c);
             this.color = color;
             this.r = r;
-            this.brillo = brillo;
+            borde.setStyle(Paint.Style.STROKE);
         }
 
+        /** Los degradados se hacen aquí, una vez por tamaño: en onDraw no se crea nada. */
         @Override
         protected void onSizeChanged(int w, int h, int ow, int oh) {
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(Math.max(1, U.f(2)));
-            p.setShader(new LinearGradient(0, 0, 0, U.f(26), 0x3AFFFFFF, 0, Shader.TileMode.CLAMP));
+            altoBrillo = h * .46f;
+            desdeSombra = h * .62f;
+            brillo.setShader(new LinearGradient(0, 0, 0, altoBrillo, 0x1FFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+            sombra.setShader(new LinearGradient(0, h, 0, desdeSombra, 0x29000000, 0x00000000, Shader.TileMode.CLAMP));
+            float g = Math.max(1, U.f(1.5f));
+            mitad = g / 2;
+            borde.setStrokeWidth(g);
+            borde.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x52FFFFFF, 0x1AFFFFFF, 0x0FFFFFFF},
+                    new float[]{0, .45f, 1}, Shader.TileMode.CLAMP));
         }
 
         @Override
         protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
             c.drawColor(color);
-            if (brillo) c.drawRoundRect(0, 0, getWidth(), getHeight(), r, r, p);
+            if (r <= 0) return; // a pantalla completa (el cajón): solo el tinte
+            c.drawRect(0, 0, w, altoBrillo, brillo);
+            c.drawRect(0, desdeSombra, w, h, sombra);
+            c.drawRoundRect(mitad, mitad, w - mitad, h - mitad, r - mitad, r - mitad, borde);
         }
     }
 }

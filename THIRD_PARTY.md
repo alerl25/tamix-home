@@ -1,6 +1,6 @@
 # Código de terceros
 
-Solo MIT. No se ha copiado nada con licencia GPL. Las fotos, en FONDOS.md.
+Solo MIT. No se ha copiado nada con licencia GPL. Los fondos los genera `tools/fondos.py` (sin imágenes de terceros); ver FONDOS.md.
 
 - **dumbtv** (https://github.com/humblemuzzu/dumbtv, clon 21c57d6): `Guardia` está adaptada de `Guard`, `logica/ReintentoInicio` de `HomeRetry` y parte de `logica/Centinela` de `OwnWindow`. Compilar sin Gradle: `build.sh`.
 - **FireFrame** (https://github.com/dyascj/FireFrame, clon e38aeb3): `logica/ReglaFallos` y `Estado` siguen a `CrashMath` y `Safe`; la pausa y la señal HOME_PRESSED, a `HomeService`; la idea del cristal, a `GlassView`.

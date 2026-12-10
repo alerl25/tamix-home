@@ -10,7 +10,7 @@ import android.graphics.RectF;
 import android.view.View;
 import android.widget.FrameLayout;
 
-/** Tarjeta que crece y se ilumina al enfocarla. Sin recuadro ni borde: solo escala, luz y sombra. */
+/** Tarjeta que crece y se ilumina al enfocarla: escala, halo y un aro blanco (nunca rojo). */
 class Tarjeta extends FrameLayout {
     private static final ColorMatrixColorFilter BRILLO;
 
@@ -70,21 +70,27 @@ class Tarjeta extends FrameLayout {
         animate().scaleX(e).scaleY(e).setDuration(160).setInterpolator(U.CRECE).start();
         halo.animate().alpha(si ? 1 : 0).setDuration(160).start();
         cara.p.setColorFilter(si ? BRILLO : null);
+        cara.foco = si;
         cara.invalidate();
     }
 
     /** Dibuja el mapa ya pintado; mientras llega, un hueco de cristal. */
     private static final class Cara extends View {
         final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-        private final Paint hueco = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint hueco = new Paint(Paint.ANTI_ALIAS_FLAG), aro = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
-        private final float radio;
+        private final float radio, medio;
         Bitmap b;
+        boolean foco;
 
         Cara(Context c, float radio) {
             super(c);
             this.radio = radio;
-            hueco.setColor(0x33FFFFFF);
+            hueco.setColor(0x1AFFFFFF);
+            aro.setStyle(Paint.Style.STROKE);
+            aro.setColor(0xF2FFFFFF);
+            aro.setStrokeWidth(Math.max(2, U.f(3)));
+            medio = aro.getStrokeWidth() / 2;
         }
 
         @Override
@@ -92,6 +98,10 @@ class Tarjeta extends FrameLayout {
             r.set(0, 0, getWidth(), getHeight());
             if (b != null) c.drawBitmap(b, null, r, p);
             else c.drawRoundRect(r, radio, radio, hueco);
+            if (foco) {
+                r.inset(medio, medio);
+                c.drawRoundRect(r, radio - medio, radio - medio, aro);
+            }
         }
 
         @Override

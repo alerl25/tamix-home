@@ -27,7 +27,7 @@ final class Ajustes {
         l.add(new Panel.Opcion("Día y noche", () -> p.diaNoche() ? "Cambia solo" : "Siempre igual", () -> {
             p.diaNoche(!p.diaNoche());
             i.aplicar();
-            i.aviso(p.diaNoche() ? "De día, fondos luminosos; de noche, nocturnos y la pantalla más suave" : "Siempre los mismos fondos");
+            i.aviso(p.diaNoche() ? "De día, fondos más claros; de noche, más oscuros y la pantalla más suave" : "Siempre los mismos fondos");
         }));
         l.add(new Panel.Opcion("Movimiento del fondo", () -> si(p.movimiento()), () -> {
             p.movimiento(!p.movimiento());
@@ -69,7 +69,7 @@ final class Ajustes {
 
     static void fondos(Inicio i) {
         List<Cajon.Pieza> l = new ArrayList<>();
-        l.add(pieza(i, Prefs.SEGUN_FOCO, "Según lo enfocado", "La foto acompaña a lo que tienes delante", null));
+        l.add(pieza(i, Prefs.SEGUN_FOCO, "Según lo enfocado", "El fondo acompaña a lo que tienes delante", null));
         l.add(new Cajon.Pieza("Foto del día", "Un paisaje real distinto cada día, de Wikimedia Commons",
                 () -> Pintor.miniatura(i, null, "Foto del día"), () -> {
                     i.prefs.fondo(FotoDia.VALOR);

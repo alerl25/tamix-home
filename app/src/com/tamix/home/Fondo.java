@@ -17,10 +17,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
-/** Foto a pantalla completa con fundido. Como mucho dos fotos en memoria, y solo durante el fundido. */
+/** Fondo a pantalla completa con fundido. Como mucho dos fotos en memoria, y solo durante el fundido. */
 final class Fondo extends FrameLayout {
     static final int FUNDIDO_MS = 600;
-    private static final int NEGRO = 0xFF05060A;
+    private static final int NEGRO = U.TINTA;
     private static final int ESPERA_MS = 170;
 
     private final Handler mano = new Handler(Looper.getMainLooper());

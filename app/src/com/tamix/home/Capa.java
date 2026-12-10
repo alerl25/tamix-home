@@ -18,9 +18,9 @@ abstract class Capa extends FrameLayout {
     }
 
     Cristal cristal(Context c, float x, float y, float radio, int color) {
-        cristal = new Cristal(c, x, y, radio, color, radio > 0);
-        // Si aún no hay foto, que no se transparente lo de debajo.
-        cristal.setBackgroundColor(0xFF0A0C16);
+        cristal = new Cristal(c, x, y, radio, color);
+        // Si aún no hay fondo, que no se transparente lo de debajo.
+        cristal.setBackgroundColor(U.TINTA);
         inicio.fondo.unir(cristal);
         return cristal;
     }
@@ -47,6 +47,17 @@ abstract class Capa extends FrameLayout {
             if (cristal != null) inicio.fondo.soltar(cristal);
             inicio.quitarVista(this);
         }).start();
+    }
+
+    /** Sombra suave de un panel: pequeña, ya desenfocada y compartida (Pintor.halo); nunca animada. */
+    static View sombra(Context c, float w, float h) {
+        return new Tarjeta.Imagen(c, Pintor.halo(w, h, U.RADIO, false));
+    }
+
+    /** Sitio de la sombra de un panel en (x, y) de w x h. */
+    static FrameLayout.LayoutParams sombraEn(float x, float y, float w, float h) {
+        int m = Pintor.margenHalo();
+        return U.en(x - m, y - m, w + 2 * m, h + 2 * m);
     }
 
     static View velo(Context c, int color) {

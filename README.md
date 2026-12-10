@@ -1,6 +1,6 @@
 # Tamix Home
 
-Pantalla de inicio para **Fire TV** (pensada para el Fire TV Stick 4K Plus, modelo AFTMA08C15, Fire OS 8, Android 11). Java puro, sin librerías ni Gradle. Lleva a las cuatro secciones de **Tamix IPTV** (Películas, Series, Televisión, Deportes), muestra tus apps, el tiempo y una foto de fondo, y hace que el botón Inicio del mando abra esto en lugar del inicio de Amazon.
+Pantalla de inicio para **Fire TV** (pensada para el Fire TV Stick 4K Plus, modelo AFTMA08C15, Fire OS 8, Android 11). Java puro, sin librerías ni Gradle. Lleva a las cuatro secciones de **Tamix IPTV** (Películas, Series, Televisión, Deportes), muestra tus apps, el tiempo y un fondo de color, y hace que el botón Inicio del mando abra esto en lugar del inicio de Amazon.
 
 No quita el inicio de Amazon (sin root no se puede, ni conviene): lo **tapa**, y sigue ahí como red de seguridad. Todo se deshace con un comando.
 
@@ -15,7 +15,7 @@ No quita el inicio de Amazon (sin root no se puede, ni conviene): lo **tapa**, y
 | ![De noche](docs/5-inicio-de-noche.jpg) | ![Aviso de versión nueva de Tamix IPTV](docs/2-aviso-actualizacion.jpg) |
 | ![Instalar Tamix IPTV si no está](docs/11-instalar-tamix-iptv.jpg) | ![Foto del día](docs/8-foto-del-dia.jpg) |
 
-Más capturas en [`docs/`](docs).
+Más capturas en [`docs/`](docs). Las capturas son de antes del diseño de cristal del 10-dic-2026 (fondos de foto) y están por rehacer.
 
 ---
 
@@ -46,8 +46,9 @@ Más capturas en [`docs/`](docs).
 - **«Para seguir viendo»**: lo que dejaste a medias en Tamix (carátula y barra de progreso). Solo aparece si Tamix entrega esos datos y si Tamix Home está firmada con la misma clave que Tamix (ver `CONTRATO-TAMIX.md`).
 - **Botón Inicio del mando**: tras el paso 3 de la instalación, Inicio abre Tamix Home. Lo hace un servicio de accesibilidad mínimo que **no lee el contenido de la pantalla** (`canRetrieveWindowContent=false`): solo nota que se ha abierto la pantalla de inicio de Amazon y pone Tamix Home encima.
 - **Tiempo** bajo el reloj (Open-Meteo): temperatura, estado, ciudad, mínima y máxima. Ajustes › Tiempo: lista de capitales de provincia, escribir otra población, «Detectar por la conexión» o no enseñarlo.
-- **Día y noche automático**: de día fondos luminosos, de noche nocturnos y la pantalla un 20 % más apagada. Manda la puesta de sol de la ciudad elegida; sin ese dato, la hora (noche de 20 a 7).
-- **Fondos**: 13 fotografías reales con licencia libre (`FONDOS.md`), o la **foto del día** de Wikimedia Commons, con autor y licencia en pantalla.
+- **Día y noche automático**: de día fondos más claros, de noche más oscuros y la pantalla un 20 % más apagada. Manda la puesta de sol de la ciudad elegida; sin ese dato, la hora (noche de 20 a 7).
+- **Fondos**: 8 campos de color generados (`FONDOS.md`, `tools/fondos.py`), sin fotos de stock, o la **foto del día** de Wikimedia Commons, con autor y licencia en pantalla.
+- **Diseño**: cristal líquido sin desenfoque en vivo (tinte translúcido, brillo arriba, borde iluminado), tres colores (tinta/grafito, blanco translúcido y el rojo de Tamix como único acento), un solo radio de esquina (24 px) y márgenes de 96 px. El foco es blanco: escala, halo y aro, nunca rojo.
 - **Versión nueva de Tamix IPTV y de Tamix Home**: aviso y botón para instalarla (apartado siguiente).
 - **Memoria**: Fire OS deja cargados en segundo plano Prime Video y las apps que abres (unos 100 MB cada una). Una app no puede cerrar a otra en Fire OS, así que se hace por ADB: `bash scripts/7-liberar.sh <IP>` (ver [Memoria](#memoria)).
 - **Memoria libre** en Ajustes; si al abrir quedan menos de 150 MB, lo avisa una vez.
@@ -251,7 +252,7 @@ La versión oficial (la de las releases) se firma con la clave de Tamix IPTV, qu
 
 ### Fondos
 
-Los originales están en `fondos/` y no van en la APK. `python scripts/hornear-fondos.py` les pinta el velo oscuro y los deja en `app/assets/` (necesita Pillow y numpy). `scripts/commons-buscar.py` y `commons-bajar.py` buscan y descargan fotos candidatas de Wikimedia Commons con licencia libre.
+`python tools/fondos.py` genera los campos de color con el velo ya pintado y los deja en `app/assets/` (necesita Pillow y numpy; mismo resultado en cada pasada). `--hoja ruta.jpg` saca además una hoja de contacto. Detalle y decisión en `FONDOS.md`.
 
 ## Red y privacidad
 
@@ -290,7 +291,7 @@ Compilación sin Gradle (`construir.sh`: `aapt2`, `javac`, `d8`, `zipalign`, `ap
 | Pieza | Qué hace |
 |---|---|
 | `Inicio` | Única pantalla: foco propio (`logica/Foco`), páginas y teclas |
-| `Fondo`, `Cristal`, `Pintor` | Foto con el velo ya pintado (`scripts/hornear-fondos.py`), decodificada directa a memoria de vídeo; el cristal es una copia a 1/8 desenfocada |
+| `Fondo`, `Cristal`, `Pintor` | Fondo con el velo ya pintado (`tools/fondos.py`), decodificado directo a memoria de vídeo; el cristal es una copia a 1/8 desenfocada con tinte, brillo y borde estáticos |
 | `Novedad`, `Pildora`, `logica/Version` | Instalar o actualizar Tamix IPTV y actualizar Tamix Home: qué ofrecer, descarga, firma, instalador |
 | `Red` | Única puerta a Internet: HTTPS y lista cerrada de sitios |
 | `Tiempo`, `logica/Clima`, `logica/Ciudades` | Tiempo de Open-Meteo, textos y capitales |
@@ -325,6 +326,6 @@ Pendiente:
 ## Licencias
 
 - Código de terceros (MIT, adaptado de dumbtv y FireFrame): `THIRD_PARTY.md`.
-- Fotos de fondo (CC0 y dominio público, con autor y enlace): `FONDOS.md`. La foto del día muestra en pantalla su autor y licencia.
+- Fondos: generados por el propio repositorio, sin imágenes de terceros (`FONDOS.md`). La foto del día muestra en pantalla su autor y licencia.
 - Datos del tiempo: Open-Meteo, CC BY 4.0, uso no comercial.
 - Contrato de datos con Tamix IPTV para «Para seguir viendo»: `CONTRATO-TAMIX.md`.

@@ -41,19 +41,19 @@ final class Cajon extends Capa {
         super(c);
         this.piezas = piezas;
         rejilla = new Rejilla(COL, piezas.size());
-        addView(cristal(c, 0, 0, 0, 0x8C05060E), new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        addView(cristal(c, 0, 0, 0, Cristal.DENSO), new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         FrameLayout ventana = new FrameLayout(c);
         ventana.setClipBounds(new Rect(0, 0, U.ancho(), U.p(1080 - ARRIBA + 46)));
         addView(ventana, U.en(0, ARRIBA - 46, 1920, 1080 - ARRIBA + 46));
         pagina = U.caja(c);
         ventana.addView(pagina, U.en(0, 0, 1920, Math.max(1080, rejilla.filas() * PASO_Y + 300)));
-        TextView t = U.texto(c, 29, 600, 10);
+        TextView t = U.texto(c, U.T_ROTULO, 600, 10);
         t.setText(titulo);
-        addView(t, U.en(96, 66, 1700, 44));
-        nombre = U.texto(c, 66, 700, 20);
+        addView(t, U.en(U.MARGEN_X, U.MARGEN_Y, 1700, 44));
+        nombre = U.texto(c, U.T_TITULO, 700, 20);
         nombre.setEllipsize(android.text.TextUtils.TruncateAt.END);
         addView(nombre, U.en(96, 112, 1728, 86));
-        detalle = U.texto(c, 27, 400, 12);
+        detalle = U.texto(c, U.T_CUERPO, 400, 12);
         addView(detalle, U.en(96, 198, 1728, 40));
         for (int k = 0; k < piezas.size(); k++) {
             Tarjeta x = new Tarjeta(c, Pintor.APP_W, Pintor.APP_H, Pintor.APP_R, true);

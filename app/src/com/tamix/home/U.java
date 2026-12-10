@@ -15,6 +15,18 @@ final class U {
     static final Interpolator DESLIZA = new PathInterpolator(.2f, .8f, .2f, 1f);
     static final int SOMBRA = 0x99000000;
 
+    // --- Sistema de diseño (10-dic-2026): tres colores, un solo radio, márgenes anchos ---
+    /** El único radio de esquina: paneles, tarjetas, botones, avisos y miniaturas. */
+    static final float RADIO = 24;
+    /** Márgenes de seguridad del lienzo de 1920x1080 y el paso de la rejilla. */
+    static final float MARGEN_X = 96, MARGEN_Y = 64, PASO = 8;
+    /** Color 1, la familia del fondo (tinta y grafito); en texto, solo blanco con más o menos alfa. */
+    static final int TINTA = 0xFF07080B, GRAFITO = 0xFF15171C, GRAFITO_CLARO = 0xFF262A32;
+    /** Color 3, el único acento: el rojo de Tamix. Nunca para el foco, que va en blanco. */
+    static final int ACENTO = 0xFFDC0A06;
+    /** Escala de letra, en px del lienzo. */
+    static final float T_RELOJ = 104, T_TITULO = 64, T_PANEL = 46, T_TARJETA = 36, T_ROTULO = 29, T_CUERPO = 26, T_NOTA = 20;
+
     private static float k = 1f;
 
     private U() {}

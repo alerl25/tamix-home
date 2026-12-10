@@ -47,7 +47,7 @@ final class Pintor {
     // --- Fondos ---
 
     /**
-     * Las fotos incluidas llevan el velo ya pintado (scripts/hornear-fondos.py): la grande se decodifica
+     * Los fondos incluidos llevan el velo ya pintado (tools/fondos.py): la grande se decodifica
      * directamente a memoria de vídeo, sin copia intermedia ni pasadas por software, y el cristal sale de
      * una segunda lectura a un octavo de tamaño.
      */
@@ -211,49 +211,54 @@ final class Pintor {
         k.drawPath(p, q);
     }
 
-    /** linear-gradient(115deg, a 8%, b 60%, b transparente 100%) de CSS. */
-    private static LinearGradient grad115(float w, float h, int a, int b) {
-        double g = Math.toRadians(115);
-        float dx = (float) Math.sin(g), dy = (float) -Math.cos(g), l = Math.abs(w * dx) + Math.abs(h * dy);
-        float cx = w / 2, cy = h / 2;
-        return new LinearGradient(cx - dx * l / 2, cy - dy * l / 2, cx + dx * l / 2, cy + dy * l / 2,
-                new int[]{a, b, b & 0xFFFFFF}, new float[]{.08f, .6f, 1}, Shader.TileMode.CLAMP);
-    }
+    static final float SEC_W = 414, SEC_H = 232;
 
-    static Bitmap seccion(Context c, String nombre, String foto, int a, int b, int icono, Bitmap c1, Bitmap c2) {
-        float w = 414, h = 232;
-        Bitmap r = lienzo(w, h);
-        Canvas k = en(r, w, h);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-        Bitmap f = asset(c, foto, r.getWidth(), r.getHeight(), Bitmap.Config.RGB_565);
-        if (f != null) cubrir(k, f, new RectF(0, 0, w, h), p);
-        p.setShader(grad115(w, h, a, b));
-        p.setAlpha(219);
-        k.drawRect(0, 0, w, h, p);
-        p.setShader(null);
-        p.setAlpha(255);
+    /**
+     * Tarjeta de sección: cristal fino (translúcido, brillo arriba y borde iluminado) con el icono y el
+     * nombre en blanco. Si Tamix ha mandado sus dos portadas, van rectas a la derecha; sin ellas, nada
+     * de carteles de muestra.
+     */
+    static Bitmap seccion(Context c, String nombre, int icono, Bitmap c1, Bitmap c2) {
+        float w = SEC_W, h = SEC_H, r = U.RADIO;
+        Bitmap b = lienzo(w, h);
+        Canvas k = en(b, w, h);
+        vidrio(k, w, h, 0x1AFFFFFF);
         if (c1 != null && c2 != null) {
-            k.save();
-            k.rotate(9, 313, 81);
-            cartel(k, c1, 204, -14);
-            cartel(k, c2, 318, 20);
-            k.restore();
-        } else {
-            icono(c, k, icono, w - 24 - 132, 28, 132, 230);
+            cartel(k, c1, w - 24 - 104 - 64, 38);
+            cartel(k, c2, w - 24 - 104, 38);
         }
-        icono(c, k, icono, 26, 104, 46, 255);
-        rotulo(k, nombre, 26, 197, 38, 0xFFFFFFFF, 12);
-        esquinas(k, w, h, 26);
-        return gpu(r);
+        icono(c, k, icono, 32, 32, 48, 255);
+        rotulo(k, nombre, 32, h - 36, U.T_TARJETA, 0xFFFFFFFF, 8);
+        esquinas(k, w, h, r);
+        return gpu(b);
     }
 
+    /** Superficie de cristal pintada en un mapa: tinte, brillo arriba, sombra abajo y borde iluminado. */
+    private static void vidrio(Canvas k, float w, float h, int tinte) {
+        float r = U.RADIO;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+        p.setColor(tinte);
+        k.drawRoundRect(0, 0, w, h, r, r, p);
+        p.setColor(0xFFFFFFFF);
+        p.setShader(new LinearGradient(0, 0, 0, h * .46f, 0x1AFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        k.drawRoundRect(0, 0, w, h, r, r, p);
+        p.setShader(new LinearGradient(0, h, 0, h * .62f, 0x24000000, 0x00000000, Shader.TileMode.CLAMP));
+        k.drawRoundRect(0, 0, w, h, r, r, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.5f);
+        p.setShader(new LinearGradient(0, 0, 0, h, new int[]{0x59FFFFFF, 0x1AFFFFFF, 0x0FFFFFFF},
+                new float[]{0, .45f, 1}, Shader.TileMode.CLAMP));
+        k.drawRoundRect(.75f, .75f, w - .75f, h - .75f, r - .75f, r - .75f, p);
+    }
+
+    /** Portada real de Tamix, recta y con el radio común. */
     private static void cartel(Canvas k, Bitmap b, float x, float y) {
         RectF r = new RectF(x, y, x + 104, y + 156);
         Paint s = new Paint(Paint.ANTI_ALIAS_FLAG);
-        s.setColor(0x88000000);
-        s.setMaskFilter(new BlurMaskFilter(11, BlurMaskFilter.Blur.NORMAL));
-        k.drawRoundRect(x, y + 8, x + 104, y + 164, 12, 12, s);
-        k.drawBitmap(redondo(b, 208, 312, 24), null, r, new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
+        s.setColor(0x66000000);
+        s.setMaskFilter(new BlurMaskFilter(10, BlurMaskFilter.Blur.NORMAL));
+        k.drawRoundRect(x, y + 6, x + 104, y + 162, U.RADIO, U.RADIO, s);
+        k.drawBitmap(redondo(b, 208, 312, U.RADIO * 2), null, r, new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
     }
 
     private static Bitmap redondo(Bitmap b, int w, int h, float r) {
@@ -286,7 +291,7 @@ final class Pintor {
         k.drawText(t, x, base, p);
     }
 
-    static final float APP_W = 264, APP_H = 148, APP_R = 24;
+    static final float APP_W = 264, APP_H = 148, APP_R = U.RADIO;
 
     /** Algunas apps declaran como banner su icono cuadrado. */
     static boolean apaisado(Drawable d) {
@@ -298,7 +303,7 @@ final class Pintor {
         Canvas k = en(r, APP_W, APP_H);
         int iw = Math.max(1, d.getIntrinsicWidth()), ih = Math.max(1, d.getIntrinsicHeight());
         float s = Math.max(APP_W / iw, APP_H / ih);
-        k.drawColor(0xFF1C2234);
+        k.drawColor(U.GRAFITO);
         k.save();
         k.translate((APP_W - iw * s) / 2, (APP_H - ih * s) / 2);
         k.scale(s, s);
@@ -310,17 +315,11 @@ final class Pintor {
         return gpu(r);
     }
 
-    /** Sin banner: icono sobre un degradado sacado de su propio color. */
+    /** Sin banner: su icono sobre grafito (la paleta es de tres colores: el del icono es de la app). */
     static Bitmap iconoApp(Drawable d, String nombre) {
-        Bitmap m = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888);
-        d.setBounds(0, 0, 24, 24);
-        d.draw(new Canvas(m));
-        int color = Pixeles.dominante(pixeles(m));
         Bitmap r = lienzo(APP_W, APP_H);
         Canvas k = en(r, APP_W, APP_H);
-        Paint p = new Paint(Paint.DITHER_FLAG);
-        p.setShader(new LinearGradient(0, 0, APP_W, APP_H, Pixeles.matiz(color, -.18f), Pixeles.matiz(color, -.55f), Shader.TileMode.CLAMP));
-        k.drawRect(0, 0, APP_W, APP_H, p);
+        superficie(k);
         k.save();
         k.translate(24, 38);
         k.scale(72 / 288f, 72 / 288f);
@@ -361,11 +360,11 @@ final class Pintor {
         return r;
     }
 
-    /** Tarjeta de YouTube cuando no está instalada (abre su ficha en la tienda). */
+    /** Tarjeta de YouTube cuando no está instalada (abre su ficha en la tienda). Su logotipo, tal cual. */
     static Bitmap youtube() {
         Bitmap r = lienzo(APP_W, APP_H);
         Canvas k = en(r, APP_W, APP_H);
-        k.drawColor(0xFFFFFFFF);
+        superficie(k);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0xFFFF0000);
         k.drawRoundRect(31, 51, 97, 97, 12, 12, p);
@@ -376,18 +375,23 @@ final class Pintor {
         t.lineTo(76, 74);
         t.close();
         k.drawPath(t, p);
-        rotulo(k, "YouTube", 111, 85, 30, 0xFF111111, 0);
+        rotulo(k, "YouTube", 111, 85, 30, 0xFFFFFFFF, 0);
         esquinas(k, APP_W, APP_H, APP_R);
         return gpu(r);
+    }
+
+    /** Fondo opaco de las tarjetas propias: grafito con el mismo brillo y borde que el cristal. */
+    private static void superficie(Canvas k) {
+        Paint p = new Paint(Paint.DITHER_FLAG);
+        p.setShader(new LinearGradient(0, 0, 0, APP_H, U.GRAFITO_CLARO, U.GRAFITO, Shader.TileMode.CLAMP));
+        k.drawRect(0, 0, APP_W, APP_H, p);
+        vidrio(k, APP_W, APP_H, 0x00000000);
     }
 
     static Bitmap masApps(Context c) {
         Bitmap r = lienzo(APP_W, APP_H);
         Canvas k = en(r, APP_W, APP_H);
-        Paint p = new Paint(Paint.DITHER_FLAG);
-        p.setShader(new LinearGradient(20, -40, APP_W - 20, APP_H + 40, new int[]{0xFFFF3CAC, 0xFF784BA0, 0xFF2B86C5},
-                new float[]{0, .55f, 1}, Shader.TileMode.CLAMP));
-        k.drawRect(0, 0, APP_W, APP_H, p);
+        superficie(k);
         icono(c, k, R.drawable.ic_apps, 34, 50, 48, 255);
         rotulo(k, "Más apps", 96, 85, 30, 0xFFFFFFFF, 0);
         esquinas(k, APP_W, APP_H, APP_R);
@@ -398,12 +402,14 @@ final class Pintor {
     static Bitmap miniatura(Context c, String id, String rotulo) {
         Bitmap r = lienzo(APP_W, APP_H);
         Canvas k = en(r, APP_W, APP_H);
-        Bitmap f = id == null ? null : asset(c, id, r.getWidth(), r.getHeight(), Bitmap.Config.RGB_565);
+        // ARGB_8888: en RGB_565 un degradado suave hace escalones.
+        Bitmap f = id == null ? null : asset(c, id, r.getWidth(), r.getHeight(), Bitmap.Config.ARGB_8888);
         Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-        if (f != null) cubrir(k, f, new RectF(0, 0, APP_W, APP_H), p);
-        else {
-            p.setShader(new LinearGradient(0, 0, APP_W, APP_H, new int[]{0xFFFF2D55, 0xFF7A2CFF, 0xFF00B7FF}, null, Shader.TileMode.CLAMP));
-            k.drawRect(0, 0, APP_W, APP_H, p);
+        if (f != null) {
+            cubrir(k, f, new RectF(0, 0, APP_W, APP_H), p);
+            vidrio(k, APP_W, APP_H, 0x00000000);
+        } else {
+            superficie(k);
         }
         if (rotulo != null) {
             Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -415,17 +421,18 @@ final class Pintor {
         return gpu(r);
     }
 
-    static final float CART_W = 212, CART_H = 318, CART_R = 20;
+    static final float CART_W = 212, CART_H = 318, CART_R = U.RADIO;
 
     static Bitmap seguir(Bitmap caratula, int progreso) {
         Bitmap r = lienzo(CART_W, CART_H);
         Canvas k = en(r, CART_W, CART_H);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         cubrir(k, caratula, new RectF(0, 0, CART_W, CART_H), p);
+        // Barra recta (sin esquinas: el único radio es el de las superficies) y el acento rojo.
         p.setColor(0x55FFFFFF);
-        k.drawRoundRect(14, 297, 198, 304, 4, 4, p);
-        p.setColor(0xFFFFFFFF);
-        if (progreso > 0) k.drawRoundRect(14, 297, 14 + Math.max(7, 184 * progreso / 100f), 304, 4, 4, p);
+        k.drawRect(24, 292, 188, 298, p);
+        p.setColor(U.ACENTO);
+        if (progreso > 0) k.drawRect(24, 292, 24 + Math.max(6, 164 * progreso / 100f), 298, p);
         esquinas(k, CART_W, CART_H, CART_R);
         return gpu(r);
     }
@@ -458,12 +465,12 @@ final class Pintor {
 
     /** Halo con el centro vacío, para lo que es translúcido (botones de cristal). */
     static Bitmap anillo(float lado) {
-        Bitmap b = halo(lado, lado, lado / 2, true).copy(Bitmap.Config.ARGB_8888, true);
+        Bitmap b = halo(lado, lado, U.RADIO, true).copy(Bitmap.Config.ARGB_8888, true);
         Canvas c = new Canvas(b);
         c.scale(b.getWidth() / (lado + 2 * HALO), b.getHeight() / (lado + 2 * HALO));
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
-        c.drawCircle(HALO + lado / 2, HALO + lado / 2, lado / 2 - 1, p);
+        c.drawRoundRect(HALO + 1, HALO + 1, HALO + lado - 1, HALO + lado - 1, U.RADIO - 1, U.RADIO - 1, p);
         return b;
     }
 

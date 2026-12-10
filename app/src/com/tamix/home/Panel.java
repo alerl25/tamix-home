@@ -36,7 +36,7 @@ final class Panel extends Capa {
         }
     }
 
-    private static final float X = 1150, Y = 48, W = 722, H = 984, ALTO = 92, PASO = 100;
+    private static final float W = 720, X = 1920 - U.MARGEN_X - W, Y = U.MARGEN_Y, H = 1080 - 2 * U.MARGEN_Y, ALTO = 88, PASO = 96;
     private final List<Opcion> opciones;
     private final List<Fila> filas = new ArrayList<>();
     private final FrameLayout lista;
@@ -47,23 +47,24 @@ final class Panel extends Capa {
         super(c);
         this.opciones = opciones;
         addView(velo(c, 0x73000000), new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-        addView(cristal(c, X, Y, 40, 0x66101420), U.en(X, Y, W, H));
+        addView(sombra(c, W, H), sombraEn(X, Y, W, H));
+        addView(cristal(c, X, Y, U.RADIO, Cristal.DENSO), U.en(X, Y, W, H));
         FrameLayout hoja = U.caja(c);
         addView(hoja, U.en(X, Y, W, H));
-        TextView t = U.texto(c, 46, 700, 10);
+        TextView t = U.texto(c, U.T_PANEL, 700, 10);
         t.setText(titulo);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        hoja.addView(t, U.en(44, 40, W - 88, 64));
-        float y = 128;
+        hoja.addView(t, U.en(48, 48, W - 96, 64));
+        float y = 136;
         if (nota != null) {
-            TextView n = U.texto(c, 25, 400, 0);
+            TextView n = U.texto(c, U.T_CUERPO, 400, 0);
             n.setSingleLine(false);
             n.setLineSpacing(U.f(6), 1);
             n.setTextColor(0xDDFFFFFF);
             n.setText(nota);
-            hoja.addView(n, U.en(44, 112, W - 88, LayoutParams.WRAP_CONTENT));
-            n.measure(View.MeasureSpec.makeMeasureSpec(U.p(W - 88), View.MeasureSpec.EXACTLY), 0);
-            y = 112 + n.getMeasuredHeight() / U.f(1) + 28;
+            hoja.addView(n, U.en(48, 128, W - 96, LayoutParams.WRAP_CONTENT));
+            n.measure(View.MeasureSpec.makeMeasureSpec(U.p(W - 96), View.MeasureSpec.EXACTLY), 0);
+            y = 128 + n.getMeasuredHeight() / U.f(1) + 32;
         }
         alturaLista = H - y - 24;
         FrameLayout ventana = new FrameLayout(c);
@@ -122,18 +123,18 @@ final class Panel extends Capa {
             this.o = o;
             luz = new View(c);
             GradientDrawable g = new GradientDrawable();
-            g.setColor(0x47FFFFFF);
-            g.setCornerRadius(U.f(26));
+            g.setColor(0x33FFFFFF);
+            g.setCornerRadius(U.f(U.RADIO));
             luz.setBackground(g);
             luz.setAlpha(0);
             addView(luz, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-            TextView t = U.texto(c, 30, 600, 0);
+            TextView t = U.texto(c, U.T_ROTULO, 600, 0);
             t.setText(o.texto);
             t.setGravity(Gravity.CENTER_VERTICAL);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             boolean con = o.valor != null;
             addView(t, U.en(26, 0, con ? 370 : 620, ALTO));
-            valor = U.texto(c, 26, 400, 0);
+            valor = U.texto(c, U.T_CUERPO, 400, 0);
             valor.setTextColor(0xCCFFFFFF);
             valor.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
             valor.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -160,10 +161,10 @@ final class Panel extends Capa {
             super(c);
             this.listo = listo;
             addView(velo(c, 0x8C000000), new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-            addView(cristal(c, 510, 150, 40, 0x66101420), U.en(510, 150, 900, 260));
-            TextView t = U.texto(c, 40, 700, 8);
+            addView(cristal(c, 510, 150, U.RADIO, Cristal.DENSO), U.en(510, 150, 900, 280));
+            TextView t = U.texto(c, U.T_PANEL, 700, 8);
             t.setText(titulo);
-            addView(t, U.en(558, 190, 800, 60));
+            addView(t, U.en(558, 190, 804, 60));
             campo = new EditText(c);
             campo.setText(valor);
             campo.setSelection(valor.length());
@@ -175,8 +176,9 @@ final class Panel extends Capa {
             campo.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
             campo.setPadding(U.p(24), 0, U.p(24), 0);
             GradientDrawable g = new GradientDrawable();
-            g.setColor(0x33FFFFFF);
-            g.setCornerRadius(U.f(22));
+            g.setColor(0x24FFFFFF);
+            g.setStroke(Math.max(1, U.p(1.5f)), 0x40FFFFFF);
+            g.setCornerRadius(U.f(U.RADIO));
             campo.setBackground(g);
             campo.setOnEditorActionListener((v, accion, e) -> {
                 if (accion == EditorInfo.IME_ACTION_DONE || (e != null && e.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
@@ -185,7 +187,7 @@ final class Panel extends Capa {
                 }
                 return false;
             });
-            addView(campo, U.en(558, 280, 804, 84));
+            addView(campo, U.en(558, 286, 804, 96));
         }
 
         @Override

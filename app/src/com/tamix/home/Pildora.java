@@ -18,19 +18,19 @@ final class Pildora extends FrameLayout {
     Pildora(Context c, float x, float y) {
         super(c);
         U.libre(this);
-        cristal = new Cristal(c, x, y, H / 2, 0x33FFFFFF, false);
+        cristal = new Cristal(c, x, y, U.RADIO, Cristal.MEDIO);
         addView(cristal, U.en(0, 0, W, H));
         luz = new View(c);
         GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(U.f(H / 2));
-        g.setColor(0x57FFFFFF);
+        g.setCornerRadius(U.f(U.RADIO));
+        g.setColor(0x40FFFFFF);
         luz.setBackground(g);
         luz.setAlpha(0);
         addView(luz, U.en(0, 0, W, H));
         ImageView i = new ImageView(c);
         i.setImageResource(R.drawable.ic_bajar);
         addView(i, U.en(26, 21, 34, 34));
-        texto = U.texto(c, 26, 600, 8);
+        texto = U.texto(c, U.T_CUERPO, 600, 8);
         texto.setGravity(Gravity.CENTER_VERTICAL);
         texto.setEllipsize(android.text.TextUtils.TruncateAt.END);
         addView(texto, U.en(74, 0, W - 96, H));

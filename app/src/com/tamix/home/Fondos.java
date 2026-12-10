@@ -2,31 +2,44 @@ package com.tamix.home;
 
 import com.tamix.home.logica.OrdenApps;
 
-/** Catálogo de fondos incluidos (origen y licencia en FONDOS.md) y cuál acompaña a cada cosa. */
+/**
+ * Catálogo de fondos incluidos y cuál acompaña a cada cosa. Son campos de color generados por
+ * tools/fondos.py (sin fotos ni imágenes de terceros; ver FONDOS.md).
+ */
 final class Fondos {
     static final String[][] TODOS = {
-            {"cine", "Sala de cine"}, {"salon", "Noche de series"}, {"salon-dia", "Salón de día"},
-            {"ciudad", "Ciudad de noche"}, {"ciudad-dia", "Ciudad al amanecer"},
-            {"estadio", "Estadio"}, {"proyector", "Proyector de cine"}, {"concierto", "Concierto"},
-            {"bahia", "Bahía iluminada"}, {"tierra", "La Tierra de noche"}, {"aurora", "Aurora desde el espacio"},
-            {"boreal", "Aurora boreal"}, {"via-lactea", "Vía Láctea"}, {"playa", "Atardecer en la playa"},
-            {"costa", "Costa desde el aire"}, {"carretera", "Carretera en otoño"}, {"dunas", "Dunas"},
-            {"lago", "Lago Esmeralda"}, {"alpes", "Alpes"}, {"otono", "Otoño en la montaña"},
-            {"noche-futbol", "Noche de fútbol"}, {"f1", "Parrilla de salida"},
-            {"tenis", "Pista central"}, {"combate", "Noche de combate"},
+            {"tinta", "Tinta"}, {"grafito", "Grafito"}, {"humo", "Humo"}, {"niebla", "Niebla"},
+            {"eclipse", "Eclipse"}, {"alba", "Alba"}, {"brasa", "Brasa"}, {"ascua", "Ascua"},
     };
-    private static final String[] DE_DIA = {"lago", "playa", "costa", "alpes", "carretera", "otono", "dunas"};
-    private static final String[] DE_NOCHE = {"bahia", "boreal", "via-lactea", "tierra", "aurora", "concierto"};
+    private static final String[] DE_DIA = {"grafito", "niebla", "alba", "ascua"};
+    private static final String[] DE_NOCHE = {"tinta", "humo", "eclipse", "brasa"};
+    /** Fotos retiradas el 10-dic-2026 y el campo que las sustituye si alguien la tenía elegida. */
+    private static final String[][] RETIRADAS = {
+            {"cine", "brasa"}, {"proyector", "ascua"}, {"salon", "humo"}, {"salon-dia", "niebla"},
+            {"ciudad", "eclipse"}, {"ciudad-dia", "alba"}, {"estadio", "grafito"}, {"noche-futbol", "tinta"},
+            {"concierto", "brasa"}, {"bahia", "eclipse"}, {"tierra", "tinta"}, {"aurora", "eclipse"},
+            {"boreal", "humo"}, {"via-lactea", "tinta"}, {"playa", "ascua"}, {"costa", "alba"},
+            {"carretera", "grafito"}, {"dunas", "ascua"}, {"lago", "niebla"}, {"alpes", "alba"},
+            {"otono", "grafito"}, {"f1", "brasa"}, {"tenis", "grafito"}, {"combate", "brasa"},
+    };
 
     private Fondos() {}
 
-    /** Cada app, siempre la misma foto; una de día y otra de noche. */
+    /** El fondo guardado, traducido si era una de las fotos retiradas; si no se conoce, según lo enfocado. */
+    static String vigente(String guardado) {
+        if (guardado == null || guardado.isEmpty() || FotoDia.VALOR.equals(guardado)) return guardado == null ? Prefs.SEGUN_FOCO : guardado;
+        for (String[] f : TODOS) if (f[0].equals(guardado)) return guardado;
+        for (String[] r : RETIRADAS) if (r[0].equals(guardado)) return r[1];
+        return Prefs.SEGUN_FOCO;
+    }
+
+    /** Cada app, siempre el mismo fondo; uno de día y otro de noche. */
     static String deApp(String paquete, boolean noche) {
         switch (paquete) {
-            case OrdenApps.PRIME: return noche ? "aurora" : "costa";
-            case OrdenApps.YOUTUBE: return noche ? "concierto" : "playa";
-            case OrdenApps.DOWNLOADER: return noche ? "via-lactea" : "lago";
-            case "com.tamix.iptv": return noche ? "cine" : "proyector";
+            case OrdenApps.PRIME: return noche ? "eclipse" : "alba";
+            case OrdenApps.YOUTUBE: return noche ? "brasa" : "ascua";
+            case OrdenApps.DOWNLOADER: return noche ? "humo" : "niebla";
+            case "com.tamix.iptv": return noche ? "brasa" : "ascua";
             default:
                 String[] l = noche ? DE_NOCHE : DE_DIA;
                 return l[(paquete.hashCode() & 0x7fffffff) % l.length];
@@ -34,6 +47,11 @@ final class Fondos {
     }
 
     static String deMasApps(boolean noche) {
-        return noche ? "tierra" : "alpes";
+        return noche ? "tinta" : "grafito";
+    }
+
+    /** Sin nada enfocado que mande. */
+    static String base(boolean noche) {
+        return noche ? "tinta" : "grafito";
     }
 }
